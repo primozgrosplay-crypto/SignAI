@@ -33,6 +33,10 @@ body:has(.inbox-page) .main{max-width:none!important;width:100%!important;margin
 .inbox-page .pagehead{margin-bottom:14px}
 .inbox-page .inboxgrid.premium.workflow{width:100%;grid-template-columns:280px minmax(520px,1fr) 340px;height:calc(100vh - 104px);min-height:680px}
 .inbox-page .inboxlist{padding:12px}
+.inbox-page .avatar{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;border-radius:50%!important;overflow:hidden!important;display:grid!important;place-items:center!important;flex:0 0 42px!important}
+.inbox-page .avatar img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;border-radius:50%!important}
+.inbox-page .avatar span{width:100%;height:100%;place-items:center}
+.inbox-page .avatar.large{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;max-width:64px!important;max-height:64px!important;flex-basis:64px!important}
 .inbox-page .thread{padding:18px}
 .inbox-page .detailpanel{font-size:13px}
 .inbox-page .detailtabs{height:56px;padding:0 18px;gap:22px;font-size:13px}
