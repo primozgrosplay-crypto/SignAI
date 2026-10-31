@@ -71,3 +71,15 @@ button,.smallbtn{background:#fff;color:#4c5c72;border:1px solid #dfe5ed}.primary
 .premiumcomposer{flex:0 0 auto;padding:12px;background:#fff;border-top:1px solid var(--line)}
 .detailpanel{background:#fff}
 @media(max-width:650px){.chathead{align-items:flex-start}.inbox-ai-controls{width:100%;justify-content:flex-start;margin-left:0}.chatpanel .bubble{max-width:88%!important}}
+
+/* NOVA v1.9.5 - Inbox message bubble hard fix */
+.chatpanel .thread{background:#fbfcfe!important}
+.chatpanel .thread>div,.chatpanel .message-row,.chatpanel .message-row.customer,.chatpanel .message-row.ai,.chatpanel .message-row.admin{width:100%!important;max-width:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.chatpanel .message-row{display:flex!important}
+.chatpanel .message-row.customer{justify-content:flex-start!important}
+.chatpanel .message-row.ai,.chatpanel .message-row.admin{justify-content:flex-end!important}
+.chatpanel .message-row .bubble{flex:0 1 auto!important;width:fit-content!important;max-width:min(72%,720px)!important;min-width:0!important}
+.chatpanel .message-row.customer .bubble{margin:10px auto 10px 0!important;background:#fff!important;color:#26364b!important;border:1px solid #e3e9f1!important}
+.chatpanel .message-row.ai .bubble{margin:10px 0 10px auto!important;background:#eaf2ff!important;color:#164cb8!important;border:1px solid #d5e4ff!important}
+.chatpanel .message-row.admin .bubble{margin:10px 0 10px auto!important;background:#246bfd!important;color:#fff!important;border:1px solid #246bfd!important}
+@media(max-width:650px){.chatpanel .message-row .bubble{max-width:88%!important}}
