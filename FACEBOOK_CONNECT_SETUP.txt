@@ -1,0 +1,33 @@
+NOVA v1.9.3 — ตั้งค่า Facebook Messenger แบบย่อ
+
+A) Supabase
+1. SQL Editor -> รัน supabase/migrations/007_facebook_connector.sql
+2. Project Settings -> API -> คัดลอก service_role key
+3. ใน .env.local ของ NOVA เพิ่ม:
+   NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+   SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
+   หมายเหตุ: Service Role เป็นความลับ ห้ามใส่ใน NEXT_PUBLIC_* และห้ามส่งให้ผู้อื่น
+
+B) NOVA
+1. เปิด Settings -> Facebook Messenger Connector
+2. ใส่ Page ID
+3. ใส่ Page Access Token จาก Meta
+4. Verify Token ปล่อยว่างได้ในครั้งแรก NOVA จะสร้างให้
+5. กดบันทึก
+
+C) Public HTTPS
+Meta เข้า localhost ไม่ได้ ต้องทำ localhost:3100 ให้มี Public HTTPS URL ก่อน
+ตัวอย่างเมื่อมี tunnel URL: https://xxxxx.example.com
+Callback ที่ใส่ Meta คือ: https://xxxxx.example.com/api/facebook/webhook
+
+D) Meta
+1. Messenger -> Webhooks
+2. Callback URL = Public URL + /api/facebook/webhook
+3. Verify Token = ค่าจาก Settings NOVA
+4. กด Verify and Save
+5. Subscribe เพจและ event messages / messaging_postbacks ที่จำเป็น
+
+Safety
+- ลูกค้าใหม่เริ่ม 👁 ดูอย่างเดียว
+- v1.9.3 ยังไม่ให้ AI ส่ง Auto Reply เองอัตโนมัติ
+- Admin สามารถตอบ Facebook จริงจาก NOVA Inbox หลังเชื่อมสำเร็จ

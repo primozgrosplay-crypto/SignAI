@@ -1,0 +1,36 @@
+{
+  "order": [
+    "gemini",
+    "openrouter",
+    "cloudflare",
+    "openai"
+  ],
+  "updatedAt": "2026-10-30T10:10:45.421Z",
+  "providers": {
+    "gemini": {
+      "id": "gemini",
+      "enabled": true,
+      "freeOnly": true,
+      "model": "gemini-2.5-flash-lite"
+    },
+    "openrouter": {
+      "id": "openrouter",
+      "enabled": true,
+      "freeOnly": true,
+      "model": "openrouter/free"
+    },
+    "cloudflare": {
+      "id": "cloudflare",
+      "enabled": true,
+      "freeOnly": true,
+      "model": "@cf/meta/llama-3.1-8b-instruct",
+      "accountId": "primozgrosplay@gmail.com"
+    },
+    "openai": {
+      "id": "openai",
+      "enabled": false,
+      "freeOnly": false,
+      "model": "gpt-5.6"
+    }
+  }
+}

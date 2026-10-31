@@ -1,0 +1,6 @@
+import {NextRequest,NextResponse} from 'next/server';
+import crypto from 'crypto';
+import {loadFacebookConfig,saveFacebookConfig,mask} from '../../../../lib/facebook-config';
+export const dynamic='force-dynamic';
+export async function GET(req:NextRequest){const c=loadFacebookConfig();return NextResponse.json({configured:Boolean(c.verifyToken&&c.pageAccessToken&&c.pageId),verifyToken:c.verifyToken,tokenMasked:mask(c.pageAccessToken),pageId:c.pageId,pageName:c.pageName,callbackPath:'/api/facebook/webhook',callbackUrl:new URL('/api/facebook/webhook',req.url).toString(),updatedAt:c.updatedAt})}
+export async function POST(req:NextRequest){const b=await req.json();const old=loadFacebookConfig();const verifyToken=String(b.verifyToken||old.verifyToken||crypto.randomBytes(18).toString('hex'));const pageAccessToken=String(b.pageAccessToken||old.pageAccessToken||'').trim();const pageId=String(b.pageId||old.pageId||'').trim();const pageName=String(b.pageName||old.pageName||'').trim();if(!pageId)return NextResponse.json({error:'กรุณาใส่ Page ID'},{status:400});if(!pageAccessToken)return NextResponse.json({error:'กรุณาใส่ Page Access Token'},{status:400});const c=saveFacebookConfig({verifyToken,pageAccessToken,pageId,pageName});return NextResponse.json({ok:true,verifyToken:c.verifyToken,tokenMasked:mask(c.pageAccessToken),pageId:c.pageId,pageName:c.pageName})}

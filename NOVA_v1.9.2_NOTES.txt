@@ -1,0 +1,20 @@
+NOVA v1.9.2 - Inbox AI Control + Observe Import
+
+เพิ่ม:
+- ปุ่ม Observe / Auto Reply / Human Only ใน Inbox ราย Conversation
+- Observe เป็นค่าเริ่มต้นที่ปลอดภัยสำหรับ Channel/ลูกค้าใหม่
+- ตั้ง Default AI Mode ราย Channel ได้
+- ปุ่ม "เรียนรู้จากแชทนี้" อ่านประวัติแชทโดยไม่ส่งข้อความออก
+- จับคู่ข้อความลูกค้า -> คำตอบ Admin แล้วสร้าง Learning Candidate รออนุมัติ
+- บันทึก AI Run แบบ OBSERVE_HISTORY_IMPORT เพื่อ Audit
+- Auto Reply ต้องยืนยันโดย Admin ก่อนเปลี่ยนโหมด
+- แสดง AI Mode ในรายการ Inbox
+
+ต้องรัน migration ใหม่:
+supabase/migrations/006_inbox_ai_control.sql
+
+หมายเหตุ:
+- v1.9.2 ยังไม่เชื่อม Facebook API เพิ่มเติมจาก connector เดิมของโปรเจกต์
+- ปุ่มเรียนรู้ทำงานกับข้อความที่ถูก import/sync เข้ามาในตาราง messages แล้ว
+- การเรียนรู้ไม่อนุมัติ Knowledge อัตโนมัติ ต้องตรวจในหน้า การเรียนรู้ AI
+- AI ไม่มีสิทธิ์ตั้งราคา/เสนอราคา/แจ้งราคาลูกค้าเอง

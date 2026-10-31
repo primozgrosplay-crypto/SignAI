@@ -1,0 +1,374 @@
+{
+  "customers": [
+    {
+      "id": "0fa81bc2-8762-4041-9700-44976e87ece1",
+      "name": "ลูกค้าทดลอง",
+      "summary": "ยังไม่มีสรุป",
+      "facts": [],
+      "createdAt": "2026-10-30T08:29:28.406Z",
+      "updatedAt": "2026-10-30T10:11:20.781Z"
+    },
+    {
+      "id": "0ea5fdcd-6a3d-4952-ba4f-2b32d3651dfb",
+      "name": "ลูกค้าทดลอง",
+      "summary": "ยังไม่มีข้อมูล Requirement ที่ควรจำ",
+      "facts": [],
+      "createdAt": "2026-10-30T10:11:40.347Z",
+      "updatedAt": "2026-10-30T10:17:47.630Z"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "b8c4838b-8b7e-492e-bb94-e98281ce81ca",
+      "customerId": "0fa81bc2-8762-4041-9700-44976e87ece1",
+      "messages": [
+        {
+          "id": "e0f0eab5-98fb-43e0-a951-c8b0bee2ca9c",
+          "role": "ai",
+          "text": "สวัสดีครับ 😊 สนใจทำป้ายแบบไหน หรือมีรูปตัวอย่างส่งมาได้เลยครับ",
+          "createdAt": "2026-10-30T08:29:28.410Z"
+        },
+        {
+          "id": "59479b9e-1791-48a2-8c3a-c31c9769c66d",
+          "role": "customer",
+          "text": "สวัสดี",
+          "createdAt": "2026-10-30T08:29:28.959Z"
+        },
+        {
+          "id": "3dd79983-8918-4b9d-b7d9-f41a2e85bb2f",
+          "role": "ai",
+          "text": "พอมีรูปตัวอย่างหรือบอกได้ไหมครับว่าเป็นป้ายประเภทไหน เช่น ตัวอักษรไฟ กล่องไฟ หรือ Neon Flex",
+          "createdAt": "2026-10-30T08:29:29.391Z"
+        },
+        {
+          "id": "634d9587-b28f-4e41-8105-4be0a8ae21c4",
+          "role": "customer",
+          "text": "ไม่มีครับ",
+          "createdAt": "2026-10-30T08:29:34.055Z"
+        },
+        {
+          "id": "1f0c898e-8ef6-4b66-a9cb-b94d455c8ffd",
+          "role": "ai",
+          "text": "พอมีรูปตัวอย่างหรือบอกได้ไหมครับว่าเป็นป้ายประเภทไหน เช่น ตัวอักษรไฟ กล่องไฟ หรือ Neon Flex",
+          "createdAt": "2026-10-30T08:29:34.265Z"
+        },
+        {
+          "id": "cee328ef-a22f-401a-a531-67669ec4d919",
+          "role": "customer",
+          "text": "อยากทำป้ายชื่อร้าน ABC กว้าง 2 เมตร ไฟวอร์มไวท์ ติดหน้าร้าน",
+          "createdAt": "2026-10-30T10:11:20.658Z"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "size",
+          "label": "ขนาด/ระยะ",
+          "value": "2 เมตร"
+        },
+        {
+          "key": "color",
+          "label": "สีไฟ",
+          "value": "Warm White"
+        },
+        {
+          "key": "place",
+          "label": "การใช้งาน",
+          "value": "Outdoor"
+        }
+      ],
+      "createdAt": "2026-10-30T08:29:28.407Z",
+      "updatedAt": "2026-10-30T10:11:20.781Z"
+    },
+    {
+      "id": "6f412a92-abe8-46b4-b5fc-7efbf2f3c4e7",
+      "customerId": "0ea5fdcd-6a3d-4952-ba4f-2b32d3651dfb",
+      "messages": [
+        {
+          "id": "ebe0064a-2110-44d6-95b9-7458d5678af1",
+          "role": "ai",
+          "text": "สวัสดีครับ 😊 สนใจทำป้ายแบบไหน หรือมีรูปตัวอย่างส่งมาได้เลยครับ",
+          "createdAt": "2026-10-30T10:11:40.352Z"
+        },
+        {
+          "id": "3131a330-3df1-4870-963f-15f40bddf585",
+          "role": "customer",
+          "text": "อยากทำป้ายชื่อร้าน ABC กว้าง 2 เมตร ไฟวอร์มไวท์ ติดหน้าร้าน",
+          "createdAt": "2026-10-30T10:11:43.698Z"
+        },
+        {
+          "id": "c5189e33-deee-40a2-bc41-eb5c4c8444a1",
+          "role": "customer",
+          "text": "อยากทำป้ายชื่อร้าน ABC กว้าง 2 เมตร ไฟวอร์มไวท์ ติดหน้าร้าน",
+          "createdAt": "2026-10-30T10:11:51.490Z"
+        },
+        {
+          "id": "76126479-2b4b-4aeb-b701-ada5397aeced",
+          "role": "ai",
+          "text": "พอมีรูปตัวอย่างหรือบอกได้ไหมครับว่าเป็นป้ายประเภทไหน เช่น ตัวอักษรไฟ กล่องไฟ หรือ Neon Flex",
+          "createdAt": "2026-10-30T10:11:52.020Z"
+        },
+        {
+          "id": "716d4189-19d8-4ba2-aefe-2b47168d91dd",
+          "role": "customer",
+          "text": "ไม่มีเลยครับ",
+          "createdAt": "2026-10-30T10:11:59.435Z"
+        },
+        {
+          "id": "0444aa6f-aa18-4624-9510-aaf49d6786b0",
+          "role": "ai",
+          "text": "พอมีรูปตัวอย่างหรือบอกได้ไหมครับว่าเป็นป้ายประเภทไหน เช่น ตัวอักษรไฟ กล่องไฟ หรือ Neon Flex",
+          "createdAt": "2026-10-30T10:11:59.677Z"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "size",
+          "label": "ขนาด/ระยะ",
+          "value": "2 เมตร"
+        },
+        {
+          "key": "color",
+          "label": "สีไฟ",
+          "value": "Warm White"
+        },
+        {
+          "key": "place",
+          "label": "การใช้งาน",
+          "value": "Outdoor"
+        }
+      ],
+      "createdAt": "2026-10-30T10:11:40.349Z",
+      "updatedAt": "2026-10-30T10:11:59.780Z"
+    },
+    {
+      "id": "e3d4e79a-5035-4eab-b36e-e58bfdfa65ac",
+      "customerId": "0ea5fdcd-6a3d-4952-ba4f-2b32d3651dfb",
+      "messages": [],
+      "requirements": [],
+      "createdAt": "2026-10-30T10:16:38.157Z",
+      "updatedAt": "2026-10-30T10:16:38.157Z"
+    },
+    {
+      "id": "0a1bd9c3-685a-458a-a036-b019376fc8cd",
+      "customerId": "0ea5fdcd-6a3d-4952-ba4f-2b32d3651dfb",
+      "messages": [],
+      "requirements": [],
+      "createdAt": "2026-10-30T10:16:45.606Z",
+      "updatedAt": "2026-10-30T10:16:45.606Z"
+    },
+    {
+      "id": "706427b8-f3d6-4705-b7b2-3f8b0dccd29d",
+      "customerId": "0ea5fdcd-6a3d-4952-ba4f-2b32d3651dfb",
+      "messages": [],
+      "requirements": [],
+      "createdAt": "2026-10-30T10:16:48.844Z",
+      "updatedAt": "2026-10-30T10:16:48.844Z"
+    },
+    {
+      "id": "ca80048a-933c-4e21-af45-575e294cbb42",
+      "customerId": "0ea5fdcd-6a3d-4952-ba4f-2b32d3651dfb",
+      "messages": [],
+      "requirements": [],
+      "createdAt": "2026-10-30T10:16:48.967Z",
+      "updatedAt": "2026-10-30T10:16:48.967Z"
+    },
+    {
+      "id": "fe2f6819-a261-4a96-97b6-245598f8ce3f",
+      "customerId": "0ea5fdcd-6a3d-4952-ba4f-2b32d3651dfb",
+      "messages": [],
+      "requirements": [],
+      "createdAt": "2026-10-30T10:16:49.089Z",
+      "updatedAt": "2026-10-30T10:16:49.089Z"
+    },
+    {
+      "id": "14673b5b-e1f9-4993-a3f8-b6fb591c2032",
+      "customerId": "0ea5fdcd-6a3d-4952-ba4f-2b32d3651dfb",
+      "messages": [],
+      "requirements": [],
+      "createdAt": "2026-10-30T10:16:49.259Z",
+      "updatedAt": "2026-10-30T10:16:49.259Z"
+    },
+    {
+      "id": "cd092a6b-ce49-4448-90a7-8d9925232069",
+      "customerId": "0ea5fdcd-6a3d-4952-ba4f-2b32d3651dfb",
+      "messages": [],
+      "requirements": [],
+      "createdAt": "2026-10-30T10:16:49.419Z",
+      "updatedAt": "2026-10-30T10:16:49.419Z"
+    },
+    {
+      "id": "8e541684-05a1-4ff0-a3e8-69b795202371",
+      "customerId": "0ea5fdcd-6a3d-4952-ba4f-2b32d3651dfb",
+      "messages": [
+        {
+          "id": "4c52b275-b489-492d-b632-b3e0b93ed701",
+          "role": "ai",
+          "text": "สวัสดีครับ 😊 สนใจทำป้ายแบบไหน หรือมีรูปตัวอย่างส่งมาได้เลยครับ",
+          "createdAt": "2026-10-30T10:16:53.863Z"
+        },
+        {
+          "id": "7237e4ef-cc51-4c1a-86e4-48c826a87346",
+          "role": "customer",
+          "text": "อยากทำป้ายชื่อร้าน ABC กว้าง 2 เมตร ไฟวอร์มไวท์ ติดหน้าร้าน",
+          "createdAt": "2026-10-30T10:16:57.515Z"
+        },
+        {
+          "id": "e5103bbd-5112-4835-9531-aab5838c26ef",
+          "role": "ai",
+          "text": "ต้องการไฟลักษณะไหนครับ เช่น ไฟออกหน้า ไฟออกหลัง หรือมีแบบตัวอย่างที่ต้องการ",
+          "createdAt": "2026-10-30T10:16:57.715Z"
+        },
+        {
+          "id": "004c99e6-aa50-46aa-b565-95791cf84ba6",
+          "role": "customer",
+          "text": "ไฟออกหน้า",
+          "createdAt": "2026-10-30T10:17:04.443Z"
+        },
+        {
+          "id": "1cfd188a-96f6-4df0-ba69-816b9c50baf0",
+          "role": "ai",
+          "text": "ขอรูปหน้างานหรือบริเวณที่จะติดตั้งเพิ่มเติมได้ไหมครับ จะช่วยให้ทีมดูรายละเอียดได้ครบขึ้น",
+          "createdAt": "2026-10-30T10:17:04.580Z"
+        },
+        {
+          "id": "3e267ce2-6817-40b0-914f-5d82ce3b3f6c",
+          "role": "customer",
+          "text": "เดี่ยวผมถ่ายส่งไปไห้นะครับ",
+          "createdAt": "2026-10-30T10:17:23.707Z"
+        },
+        {
+          "id": "e20434de-2769-49f8-b55a-443b12323f95",
+          "role": "ai",
+          "text": "ขอรูปหน้างานหรือบริเวณที่จะติดตั้งเพิ่มเติมได้ไหมครับ จะช่วยให้ทีมดูรายละเอียดได้ครบขึ้น",
+          "createdAt": "2026-10-30T10:17:24.001Z"
+        },
+        {
+          "id": "e261ea0c-dd1e-412a-ba2d-9f6fc4a329ac",
+          "role": "customer",
+          "text": "ไม่มีเลยตอนนี้",
+          "createdAt": "2026-10-30T10:17:47.323Z"
+        },
+        {
+          "id": "e2a21780-14b6-4307-8b90-dfcf3b05dc45",
+          "role": "ai",
+          "text": "ขอรูปหน้างานหรือบริเวณที่จะติดตั้งเพิ่มเติมได้ไหมครับ จะช่วยให้ทีมดูรายละเอียดได้ครบขึ้น",
+          "createdAt": "2026-10-30T10:17:47.539Z"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "type",
+          "label": "ประเภทงาน",
+          "value": "ป้ายชื่อร้าน/ป้ายหน้าร้าน"
+        },
+        {
+          "key": "signtext",
+          "label": "ข้อความบนป้าย",
+          "value": "ABC กว้าง 2 เมตร ไฟวอร์มไวท์ ติดหน้าร้าน"
+        },
+        {
+          "key": "size",
+          "label": "ขนาด",
+          "value": "กว้าง 2 เมตร"
+        },
+        {
+          "key": "color",
+          "label": "สีไฟ",
+          "value": "Warm White"
+        },
+        {
+          "key": "place",
+          "label": "การใช้งาน",
+          "value": "Outdoor"
+        },
+        {
+          "key": "install_position",
+          "label": "ตำแหน่งติดตั้ง",
+          "value": "หน้าร้าน"
+        },
+        {
+          "key": "light",
+          "label": "รูปแบบไฟ",
+          "value": "ไฟออกหน้า"
+        }
+      ],
+      "createdAt": "2026-10-30T10:16:53.860Z",
+      "updatedAt": "2026-10-30T10:17:47.630Z"
+    }
+  ],
+  "learningCandidates": [
+    {
+      "id": "9c899e75-3f63-4339-a356-f520aa99b94f",
+      "question": "สวัสดี",
+      "aiAnswer": "พอมีรูปตัวอย่างหรือบอกได้ไหมครับว่าเป็นป้ายประเภทไหน เช่น ตัวอักษรไฟ กล่องไฟ หรือ Neon Flex",
+      "adminAnswer": "",
+      "reason": "ไม่พบ Knowledge ที่ตรงกับคำถาม · AI Confidence ต่ำ",
+      "source": "auto",
+      "status": "waiting",
+      "count": 1,
+      "createdAt": "2026-10-30T08:29:29.389Z",
+      "updatedAt": "2026-10-30T08:29:29.389Z"
+    },
+    {
+      "id": "a0c618cd-2b91-4f48-a4a5-adebce5be400",
+      "question": "ไม่มีครับ",
+      "aiAnswer": "พอมีรูปตัวอย่างหรือบอกได้ไหมครับว่าเป็นป้ายประเภทไหน เช่น ตัวอักษรไฟ กล่องไฟ หรือ Neon Flex",
+      "adminAnswer": "",
+      "reason": "ไม่พบ Knowledge ที่ตรงกับคำถาม · AI Confidence ต่ำ",
+      "source": "auto",
+      "status": "waiting",
+      "count": 1,
+      "createdAt": "2026-10-30T08:29:34.262Z",
+      "updatedAt": "2026-10-30T08:29:34.262Z"
+    },
+    {
+      "id": "c678050c-11dd-446c-8a97-c8c460c3734c",
+      "question": "อยากทำป้ายชื่อร้าน ABC กว้าง 2 เมตร ไฟวอร์มไวท์ ติดหน้าร้าน",
+      "aiAnswer": "พอมีรูปตัวอย่างหรือบอกได้ไหมครับว่าเป็นป้ายประเภทไหน เช่น ตัวอักษรไฟ กล่องไฟ หรือ Neon Flex",
+      "adminAnswer": "",
+      "reason": "ไม่พบ Knowledge ที่ตรงกับคำถาม · AI Confidence ต่ำ",
+      "source": "auto",
+      "status": "waiting",
+      "count": 1,
+      "createdAt": "2026-10-30T10:11:52.018Z",
+      "updatedAt": "2026-10-30T10:11:52.018Z"
+    },
+    {
+      "id": "02bc4f07-2cf7-4551-ba96-899331b0d915",
+      "question": "ไม่มีเลยครับ",
+      "aiAnswer": "พอมีรูปตัวอย่างหรือบอกได้ไหมครับว่าเป็นป้ายประเภทไหน เช่น ตัวอักษรไฟ กล่องไฟ หรือ Neon Flex",
+      "adminAnswer": "",
+      "reason": "ไม่พบ Knowledge ที่ตรงกับคำถาม · AI Confidence ต่ำ",
+      "source": "auto",
+      "status": "waiting",
+      "count": 1,
+      "createdAt": "2026-10-30T10:11:59.674Z",
+      "updatedAt": "2026-10-30T10:11:59.674Z"
+    },
+    {
+      "id": "71e6eecb-d935-4f1f-8add-ba22d3bfb6b6",
+      "question": "เดี่ยวผมถ่ายส่งไปไห้นะครับ",
+      "aiAnswer": "ขอรูปหน้างานหรือบริเวณที่จะติดตั้งเพิ่มเติมได้ไหมครับ จะช่วยให้ทีมดูรายละเอียดได้ครบขึ้น",
+      "adminAnswer": "",
+      "reason": "ไม่พบ Knowledge ที่ตรงกับคำถาม · AI Confidence ต่ำ",
+      "source": "auto",
+      "status": "waiting",
+      "count": 1,
+      "createdAt": "2026-10-30T10:17:23.997Z",
+      "updatedAt": "2026-10-30T10:17:23.997Z"
+    },
+    {
+      "id": "d4d80c4f-bfbf-41ab-9fe7-33e00fd668c8",
+      "question": "ไม่มีเลยตอนนี้",
+      "aiAnswer": "ขอรูปหน้างานหรือบริเวณที่จะติดตั้งเพิ่มเติมได้ไหมครับ จะช่วยให้ทีมดูรายละเอียดได้ครบขึ้น",
+      "adminAnswer": "",
+      "reason": "ไม่พบ Knowledge ที่ตรงกับคำถาม · AI Confidence ต่ำ",
+      "source": "auto",
+      "status": "waiting",
+      "count": 1,
+      "createdAt": "2026-10-30T10:17:47.536Z",
+      "updatedAt": "2026-10-30T10:17:47.536Z"
+    }
+  ],
+  "knowledge": []
+}

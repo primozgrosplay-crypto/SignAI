@@ -1,0 +1,13 @@
+NOVA / SignAI v1.9.0 - Business Insights
+
+NEW
+- Finance page: monthly sales, actual cash received, expenses, and net retained.
+- Manual finance entry form with optional Job linkage; no fake/sample money values.
+- Analytics page: active jobs, ready-for-quote jobs, current-month cash received.
+- Alerts: conversations needing admin/quote attention and active jobs idle for >3 days.
+- Global operational search across customers, jobs, and messages.
+- Migration 005_business_insights.sql adds finance_entries with authenticated RLS.
+
+IMPORTANT
+- Run the new database migration from Settings / migration SQL before using Finance or Analytics.
+- v1.9 continues directly from v1.8.3 RequirementEngine. Existing requirement extraction and AI modes are preserved.

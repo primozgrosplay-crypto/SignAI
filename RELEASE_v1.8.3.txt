@@ -1,0 +1,9 @@
+SignAI v1.8.3 - Requirement Extraction Upgrade
+- Recognizes ป้ายชื่อร้าน / ป้ายหน้าร้าน as a job type.
+- Extracts sign wording/name such as ABC from "ป้ายชื่อร้าน ABC".
+- Better width/height parsing and preserves dimension direction.
+- Extracts install position separately from geographic install area.
+- Expanded light color, artwork, material and common sign vocabulary.
+- Core progress now includes ข้อความบนป้าย and uses the shared needed-field definition.
+- Observe behavior unchanged: extract/analyze only, never sends an AI reply.
+- Includes v1.8.2 database diagnostics and 3 AI modes.
