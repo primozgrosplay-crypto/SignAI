@@ -51,3 +51,23 @@ button,.smallbtn{background:#fff;color:#4c5c72;border:1px solid #dfe5ed}.primary
 
 /* NOVA v1.9.2 - Inbox AI Control */
 .inbox-ai-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.inbox-ai-controls button{border:1px solid #dbe3ef;background:#fff;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}.inbox-ai-controls button.active{background:#182b4a;color:#fff;border-color:#182b4a;box-shadow:0 3px 10px rgba(24,43,74,.14)}.inbox-ai-controls button:disabled{opacity:.55;cursor:not-allowed}.observebox{margin-top:12px}.observebox p{line-height:1.55}.fullbtn{width:100%;margin:8px 0 12px}.channel-default{border-top:1px solid #edf1f6;padding-top:11px;display:flex;flex-direction:column;gap:7px}.channel-default span{font-size:12px;color:#6e7d94}.channel-default select{width:100%;border:1px solid #dce4ef;border-radius:8px;background:#fff;padding:9px 10px;color:#253858}
+
+/* =========================================================
+   NOVA v1.9.4 - MOD PAGE INBOX FIX
+   ========================================================= */
+.chathead{min-height:67px;height:auto;display:flex;align-items:center;gap:10px;padding:12px 15px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chathead .grow{flex:1 1 260px;min-width:200px}
+.inbox-ai-controls{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-left:auto}
+.inbox-ai-controls button{width:auto!important;min-width:0;margin:0!important;padding:8px 12px;border:1px solid #dbe3ef;background:#fff;color:#52637a;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.inbox-ai-controls button.active{background:#182b4a;color:#fff;border-color:#182b4a;box-shadow:0 3px 10px rgba(24,43,74,.14)}
+.chatpanel .thread{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:20px 18px;background:#fbfcfe}
+.chatpanel .bubble{display:block;width:fit-content!important;max-width:min(72%,720px)!important;min-width:0!important;margin:10px 0!important;padding:10px 13px!important;border-radius:14px!important;line-height:1.45;font-size:12px;box-shadow:none;overflow-wrap:anywhere}
+.chatpanel .bubble.customer{margin-right:auto!important;margin-left:0!important;background:#fff!important;color:#26364b!important;border:1px solid #e3e9f1!important}
+.chatpanel .bubble.ai{margin-left:auto!important;margin-right:0!important;background:#eaf2ff!important;color:#164cb8!important;border:1px solid #d5e4ff!important}
+.chatpanel .bubble.admin{margin-left:auto!important;margin-right:0!important;background:#246bfd!important;color:#fff!important;border:1px solid #246bfd!important}
+.chatpanel .bubble small{display:block;margin-bottom:3px;font-size:10px;color:inherit;opacity:.65}
+.chatpanel .bubble div{display:block;width:auto;white-space:pre-wrap;background:transparent!important}
+.chatpanel .thread>div{max-width:100%}
+.premiumcomposer{flex:0 0 auto;padding:12px;background:#fff;border-top:1px solid var(--line)}
+.detailpanel{background:#fff}
+@media(max-width:650px){.chathead{align-items:flex-start}.inbox-ai-controls{width:100%;justify-content:flex-start;margin-left:0}.chatpanel .bubble{max-width:88%!important}}
