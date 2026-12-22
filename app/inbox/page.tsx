@@ -6,7 +6,7 @@ const statusText:Record<string,string>={open:'กำลังคุย',waiting_
 const Avatar=({customer,large=false}:{customer:any,large?:boolean})=>{const name=customer?.display_name||'ลูกค้า',src=customer?.avatar_url||'';return <div className={'avatar '+(large?'large':'')}>{src?<img src={src} alt={name} referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display='none';const n=e.currentTarget.nextElementSibling as HTMLElement|null;if(n)n.style.display='grid'}}/>:null}<span style={{display:src?'none':'grid'}}>{name.slice(0,1)}</span></div>};
 export default function Page(){
  const [items,setItems]=useState<AnyRow[]>([]),[sel,setSel]=useState(''),[text,setText]=useState(''),[q,setQ]=useState(''),[filter,setFilter]=useState('all'),[busy,setBusy]=useState(false),[tab,setTab]=useState<'customer'|'ai'>('ai');
- async function load(){const r=await fetch('/api/data?view=inbox',{cache:'no-store'}),d=await r.json();setItems(d.items||[]);setSel(old=>old||(d.items?.[0]?.id||''))}
+ async function load(){const r=await fetch('/api/data?view=inbox',{cache:'no-store'}),d=await r.json();setItems(d.items||[]);const requested=new URLSearchParams(window.location.search).get('conversation');setSel(old=>old||(requested&&d.items?.some((x:any)=>x.id===requested)?requested:(d.items?.[0]?.id||'')))}
  useEffect(()=>{const initial=window.setTimeout(()=>{void load()},0);const t=window.setInterval(()=>{void load()},15000);return()=>{window.clearTimeout(initial);window.clearInterval(t)}},[]);
  const c=useMemo(()=>items.find(x=>x.id===sel),[items,sel]);
  const currentMode=(row:any)=>(row?.ai_mode||(!row?.ai_enabled?'human':'observe'));

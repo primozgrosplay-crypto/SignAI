@@ -30,7 +30,7 @@ export async function GET(req:Request){try{const s=await db();const u=new URL(re
   const now=new Date(); const monthStart=new Date(now.getFullYear(),now.getMonth(),1).toISOString(); const trendStart=new Date(now.getFullYear(),now.getMonth()-5,1).toISOString();
   const [{data:jobs},{data:convs},{data:finance},{data:channels},{data:aiRows,count:aiToday}]=await Promise.all([
    s.from('jobs').select('id,title,job_type,status,created_at,updated_at,customers(display_name)').order('updated_at',{ascending:true}),
-   s.from('conversations').select('id,status,updated_at,customers(display_name),channels(type,name)').in('status',['needs_admin','ready_for_quote']).order('updated_at',{ascending:true}).limit(12),
+   s.from('conversations').select('id,status,updated_at,customers(display_name),channels(type,name),jobs(id,title,status)').in('status',['needs_admin','ready_for_quote']).order('updated_at',{ascending:true}).limit(12),
    s.from('finance_entries').select('entry_type,amount,occurred_at,job_id,jobs(job_type)').gte('occurred_at',trendStart).order('occurred_at',{ascending:true}),
    s.from('channels').select('id,type,name,conversations(count)').eq('active',true),
    s.from('ai_runs').select('id,decision,created_at',{count:'exact'}).gte('created_at',new Date(now.getFullYear(),now.getMonth(),now.getDate()).toISOString()).order('created_at',{ascending:false}).limit(5)
