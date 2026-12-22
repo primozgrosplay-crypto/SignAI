@@ -25,7 +25,7 @@
 - [x] `npm run typecheck`, `npm test` (3 tests), and `npm run build` pass after restoring locked dependencies from the local npm cache.
 - [x] Added ESLint CLI with the Next.js Core Web Vitals rules; `npm run lint` passes with 3 warnings in existing pages.
 - [x] Upgraded Next.js to 16.5.3, the security-patched release selected by the upgrade tool; typecheck, tests, and production build pass.
-- [ ] Next.js still warns that the `middleware` convention is deprecated; the proxy migration is not included in this security patch.
+- [x] Migrated `middleware.ts` to the Next.js 16 `proxy.ts` convention; local production build confirms the Proxy entrypoint.
 - [ ] No live credentials, paid services, real customer data, or deployment were used.
 
 ## ใช้งาน
