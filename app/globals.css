@@ -95,6 +95,20 @@ button,.smallbtn{background:#fff;color:#4c5c72;border:1px solid #dfe5ed}.primary
   .dash-error{margin:0 0 14px;padding:10px 12px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:9px;font-size:12px}
   @media(max-width:900px){.dash-business-grid,.dash-lower-grid{grid-template-columns:1fr}}
   @media(max-width:650px){.dash-business-grid{gap:12px}.dash-business-grid>.panel{min-height:0}.dash-lower-grid{gap:12px}.dash-business-grid .trendchart{height:190px}}
+  .job-view-switch{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .job-view-switch button{width:auto;margin:0;padding:8px 12px;border:0;background:transparent;color:#738198;cursor:pointer}
+  .job-view-switch button.selected{background:#edf4ff;color:#246bfd;font-weight:700}
+  .kanban-board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;margin-top:16px;overflow-x:auto;align-items:start;padding-bottom:10px}
+  .kanban-column{min-height:260px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
+  .kanban-column>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .kanban-column>header h2{font-size:13px;margin:0;color:#34445b}
+  .kanban-column>header span{min-width:24px;text-align:center;border-radius:99px;background:#eaf2ff;color:#246bfd;font-size:11px;font-weight:700;padding:3px 7px}
+  .kanban-card{display:grid;gap:8px;padding:12px;margin-bottom:9px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;box-shadow:0 2px 7px rgba(20,40,70,.04)}
+  .kanban-card-top{display:grid;gap:4px}.kanban-card-top b{font-size:12px;color:#26364b}.kanban-card-top span,.kanban-card small{font-size:10px;color:#7b8798}
+  .kanban-card .progress{height:6px}.kanban-status{display:grid;gap:4px;font-size:10px;color:#758297}
+  .kanban-status select{width:100%;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#34445b;font-size:11px}
+  .kanban-empty{padding:18px 8px;text-align:center;color:#98a3b3;font-size:11px;border:1px dashed #d9e0e9;border-radius:9px;background:#fff}
+  @media(max-width:900px){.kanban-board{grid-template-columns:repeat(5,minmax(205px,1fr))}.job-view-switch{align-self:flex-start}}
 
 /* NOVA v1.9.5 - Inbox message bubble hard fix */
 .chatpanel .thread{background:#fbfcfe!important}
@@ -107,3 +121,13 @@ button,.smallbtn{background:#fff;color:#4c5c72;border:1px solid #dfe5ed}.primary
 .chatpanel .message-row.ai .bubble{margin:10px 0 10px auto!important;background:#eaf2ff!important;color:#164cb8!important;border:1px solid #d5e4ff!important}
 .chatpanel .message-row.admin .bubble{margin:10px 0 10px auto!important;background:#246bfd!important;color:#fff!important;border:1px solid #246bfd!important}
 @media(max-width:650px){.chatpanel .message-row .bubble{max-width:88%!important}}
+
+  .bot-summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;margin-top:18px}
+  .bot-mark{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#eaf2ff;color:#246bfd;font-size:23px}
+  .bot-summary-main{min-width:0}.bot-summary-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bot-summary-title h2{margin:0}.bot-active-pill{font-size:10px;padding:4px 8px;border-radius:99px;background:#effaf4;color:#218555}.bot-summary-main p{margin:6px 0 0;color:#7b8798;font-size:11px;line-height:1.6}
+  .bot-metrics{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:12px}.bot-metrics>div{display:grid;gap:3px;padding:0 14px;border-right:1px solid var(--line)}.bot-metrics>div:first-child{padding-left:0}.bot-metrics>div:last-child{border-right:0}.bot-metrics b{font-size:20px;color:#26364b}.bot-metrics span{font-size:10px;color:#8490a2}
+  .bot-safety-note{margin:14px 0;padding:11px 14px;border:1px solid #d9e8ff;border-radius:10px;background:#f5f9ff;color:#42648c;font-size:11px}
+  .bot-channel-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:20px 0 8px}.bot-channel-heading h2{margin:0}.bot-channel-heading p{margin:5px 0 0;color:#8995a7;font-size:11px}
+  .bot-channel{margin-top:10px}.bot-channel-head{display:flex;align-items:center;gap:10px}.bot-channel-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf4ff;color:#246bfd;font-weight:700}.bot-channel-meta{display:grid;gap:3px;flex:1}.bot-channel-meta h3{margin:0;font-size:14px;color:#26364b}.bot-channel-meta span{font-size:10px;color:#8793a5}.bot-status-on,.bot-status-off{font-size:10px;padding:5px 8px;border-radius:99px;background:#effaf4;color:#218555}.bot-status-off{background:#f3f5f8;color:#7d899a}
+  .bot-mode-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}.bot-mode{display:flex;align-items:flex-start;gap:8px;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer}.bot-mode.chosen{border-color:#9bbcff;background:#f5f9ff}.bot-mode input{margin:2px 0 0;accent-color:#246bfd}.bot-mode span{display:grid;gap:4px}.bot-mode b{font-size:11px;color:#34445b}.bot-mode small{font-size:10px;line-height:1.45;color:#8490a2}.bot-footer{display:grid;grid-template-columns:1fr auto;gap:7px 14px;align-items:center}.bot-footer b{font-size:12px}.bot-footer span{font-size:10px;color:#8490a2}.bot-footer a{grid-column:2;grid-row:1/3}.bot-empty{display:grid;gap:7px;justify-items:start}.bot-empty span{font-size:11px;color:#8490a2}.bot-empty a{margin-top:3px}
+  @media(max-width:760px){.bot-summary{grid-template-columns:auto minmax(0,1fr)}.bot-summary>.textlink{grid-column:2}.bot-mode-options{grid-template-columns:1fr}.bot-channel-heading{align-items:flex-start}.bot-footer{grid-template-columns:1fr}.bot-footer a{grid-column:auto;grid-row:auto}}
