@@ -72,6 +72,30 @@ button,.smallbtn{background:#fff;color:#4c5c72;border:1px solid #dfe5ed}.primary
 .detailpanel{background:#fff}
 @media(max-width:650px){.chathead{align-items:flex-start}.inbox-ai-controls{width:100%;justify-content:flex-start;margin-left:0}.chatpanel .bubble{max-width:88%!important}}
 
+  /* Dashboard feature summary: revenue, channels, follow-up queue, workload and AI activity */
+  .dash-online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  .dash-business-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.85fr);gap:16px;margin:16px 0}
+  .dash-business-grid>.panel{min-width:0;min-height:300px}
+  .dash-business-grid .trendchart{height:220px}
+  .dash-lower-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.8fr);gap:16px}
+  .dash-lower-grid>.panel{min-width:0}
+  .dash-bars{display:grid;gap:13px;padding:10px 2px}
+  .dash-bar-row{display:grid;gap:6px;font-size:11px;color:#65758b}
+  .dash-bar-row>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .dash-bar-row b{color:#334155}
+  .dash-bar-row>i{height:8px;display:block;border-radius:99px;background:#edf2f7;overflow:hidden}
+  .dash-bar-row em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#246bfd,#62a2ff)}
+  .dash-ai-total{display:flex;align-items:baseline;gap:8px;padding:4px 0 12px;border-bottom:1px solid var(--line);color:#7b8798;font-size:11px}
+  .dash-ai-total b{font-size:27px;color:#246bfd}
+  .dash-ai-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #eef1f5}
+  .dash-ai-row>span{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#eef4ff;color:#246bfd}
+  .dash-ai-row>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .dash-ai-row b{font-size:10px;text-transform:capitalize;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dash-ai-row small{font-size:9px;color:#8b97a8}
+  .dash-error{margin:0 0 14px;padding:10px 12px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:9px;font-size:12px}
+  @media(max-width:900px){.dash-business-grid,.dash-lower-grid{grid-template-columns:1fr}}
+  @media(max-width:650px){.dash-business-grid{gap:12px}.dash-business-grid>.panel{min-height:0}.dash-lower-grid{gap:12px}.dash-business-grid .trendchart{height:190px}}
+
 /* NOVA v1.9.5 - Inbox message bubble hard fix */
 .chatpanel .thread{background:#fbfcfe!important}
 .chatpanel .thread>div,.chatpanel .message-row,.chatpanel .message-row.customer,.chatpanel .message-row.ai,.chatpanel .message-row.admin{width:100%!important;max-width:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}

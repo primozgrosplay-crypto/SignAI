@@ -26,6 +26,7 @@
 - [x] Added ESLint CLI with the Next.js Core Web Vitals rules; `npm run lint` passes with 3 warnings in existing pages.
 - [x] Upgraded Next.js to 16.5.3, the security-patched release selected by the upgrade tool; typecheck, tests, and production build pass.
 - [x] Migrated `middleware.ts` to the Next.js 16 `proxy.ts` convention; local production build confirms the Proxy entrypoint.
+- [x] Dashboard now shows real sales/receipts trend, channel conversation counts, follow-up queue, job workload by status, and today's AI activity in the existing SignAI visual style.
 - [ ] No live credentials, paid services, real customer data, or deployment were used.
 
 ## ใช้งาน
