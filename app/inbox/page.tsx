@@ -7,7 +7,7 @@ const Avatar=({customer,large=false}:{customer:any,large?:boolean})=>{const name
 export default function Page(){
  const [items,setItems]=useState<AnyRow[]>([]),[sel,setSel]=useState(''),[text,setText]=useState(''),[q,setQ]=useState(''),[filter,setFilter]=useState('all'),[busy,setBusy]=useState(false),[tab,setTab]=useState<'customer'|'ai'>('ai');
  async function load(){const r=await fetch('/api/data?view=inbox',{cache:'no-store'}),d=await r.json();setItems(d.items||[]);setSel(old=>old||(d.items?.[0]?.id||''))}
- useEffect(()=>{load();const t=setInterval(load,15000);return()=>clearInterval(t)},[]);
+ useEffect(()=>{const initial=window.setTimeout(()=>{void load()},0);const t=window.setInterval(()=>{void load()},15000);return()=>{window.clearTimeout(initial);window.clearInterval(t)}},[]);
  const c=useMemo(()=>items.find(x=>x.id===sel),[items,sel]);
  const currentMode=(row:any)=>(row?.ai_mode||(!row?.ai_enabled?'human':'observe'));
  const threadMessages=useMemo(()=>{const src=c?.messages||[];const seen=new Set<string>();return src.filter((m:any)=>{const key=m.id?`id:${m.id}`:`msg:${m.sender_type||''}:${m.body||''}:${m.created_at||''}`;if(seen.has(key))return false;seen.add(key);return true})},[c]);

@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 import {loadFacebookConfig} from '../../../../lib/facebook-config';
+import {verifyFacebookSignature} from '../../../../lib/facebook-signature.mjs';
 
 export const dynamic='force-dynamic';
 export const maxDuration=60;
@@ -10,13 +11,6 @@ function db(){
  const key=process.env.SUPABASE_SERVICE_ROLE_KEY||'';
  if(!url||!key)throw new Error('Webhook ต้องตั้ง NEXT_PUBLIC_SUPABASE_URL และ SUPABASE_SERVICE_ROLE_KEY ใน .env.local');
  return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
-}
-
-async function graph(url:string){
- const r=await fetch(url,{cache:'no-store'});
- const j=await r.json();
- if(!r.ok||j?.error)throw new Error(j?.error?.message||`Facebook Graph API error ${r.status}`);
- return j;
 }
 
 async function ensureConversation(s:any,pageId:string,psid:string){
@@ -58,96 +52,10 @@ async function ensureConversation(s:any,pageId:string,psid:string){
  return {...conv,channelId:ch.id,customerId};
 }
 
-async function importConversationMessages(s:any,fbConversationId:string,localConversationId:string,pageId:string,token:string){
- let next=`https://graph.facebook.com/v24.0/${encodeURIComponent(fbConversationId)}/messages?fields=id,message,from,to,created_time,attachments&limit=100&access_token=${encodeURIComponent(token)}`;
- let imported=0,skipped=0,pages=0;
- while(next&&pages<50){
-  pages++;
-  const j=await graph(next);
-  for(const m of j.data||[]){
-   const externalId=String(m.id||'');
-   if(!externalId)continue;
-   const {data:existing}=await s.from('messages').select('id').eq('external_message_id',externalId).maybeSingle();
-   if(existing){skipped++;continue}
-   let body=String(m.message||'').trim();
-   if(!body&&(m.attachments?.data||[]).length)body='[ส่งไฟล์/รูปภาพ]';
-   if(!body)continue;
-   const senderType=String(m.from?.id||'')===String(pageId)?'admin':'customer';
-   const row:any={conversation_id:localConversationId,sender_type:senderType,body,external_message_id:externalId,is_test:false};
-   if(m.created_time)row.created_at=m.created_time;
-   const {error}=await s.from('messages').insert(row);
-   if(error)throw error;
-   imported++;
-  }
-  next=j.paging?.next||'';
- }
- return {imported,skipped};
-}
-
-async function findFacebookConversationForUser(pageId:string,psid:string,token:string){
- let next=`https://graph.facebook.com/v24.0/${encodeURIComponent(pageId)}/conversations?platform=messenger&user_id=${encodeURIComponent(psid)}&fields=id,participants&limit=10&access_token=${encodeURIComponent(token)}`;
- try{
-  const j=await graph(next);
-  return j.data?.[0]?.id||'';
- }catch{
-  // Some Graph versions/accounts may not support user_id filtering.
-  let scan=`https://graph.facebook.com/v24.0/${encodeURIComponent(pageId)}/conversations?platform=messenger&fields=id,participants&limit=100&access_token=${encodeURIComponent(token)}`;
-  for(let p=0;scan&&p<10;p++){
-   const j=await graph(scan);
-   for(const c of j.data||[]){
-    if((c.participants?.data||[]).some((x:any)=>String(x.id)===String(psid)))return c.id||'';
-   }
-   scan=j.paging?.next||'';
-  }
-  return '';
- }
-}
-
-async function syncOneCustomerHistory(s:any,pageId:string,psid:string,localConversationId:string,token:string){
- const fbConversationId=await findFacebookConversationForUser(pageId,psid,token);
- if(!fbConversationId)return {imported:0,skipped:0};
- return importConversationMessages(s,fbConversationId,localConversationId,pageId,token);
-}
-
-/**
- * Import at most 200 most-recent Facebook Messenger conversations.
- * This is intentionally best-effort: webhook delivery must keep working even if
- * Meta does not grant historical-conversation access to the current Page token.
- */
-async function initialSyncLatest200(s:any,pageId:string,token:string){
- let next=`https://graph.facebook.com/v24.0/${encodeURIComponent(pageId)}/conversations?platform=messenger&fields=id,participants,updated_time&limit=100&access_token=${encodeURIComponent(token)}`;
- let count=0;
- while(next&&count<200){
-  const j=await graph(next);
-  for(const fb of j.data||[]){
-   if(count>=200)break;
-   count++;
-   const person=(fb.participants?.data||[]).find((p:any)=>String(p.id)!==String(pageId));
-   if(!person?.id)continue;
-   const psid=String(person.id);
-   const conv=await ensureConversation(s,pageId,psid);
-   await importConversationMessages(s,fb.id,conv.id,pageId,token);
-  }
-  next=j.paging?.next||'';
- }
- return count;
-}
-
-let initialSyncStarted=false;
-async function maybeInitialSync(s:any,pageId:string,token:string){
- if(initialSyncStarted)return;
- initialSyncStarted=true;
- try{
-  // If NOVA already has 200 Facebook-linked customers, no need to backfill again.
-  const {data:ch}=await s.from('channels').select('id').eq('type','facebook').eq('external_id',pageId).maybeSingle();
-  if(ch?.id){
-   const {count}=await s.from('customer_channels').select('customer_id',{count:'exact',head:true}).eq('channel_id',ch.id);
-   if((count||0)>=200)return;
-  }
-  await initialSyncLatest200(s,pageId,token);
- }catch(e){
-  console.error('facebook initial history sync',e);
- }
+async function enqueueSync(s:any,job:any){
+ const {error}=await s.from('facebook_sync_jobs').insert(job);
+ // Repeated webhook deliveries may race on the partial unique job index.
+ if(error&&error.code!=='23505')throw error;
 }
 
 export async function GET(req:NextRequest){
@@ -158,7 +66,12 @@ export async function GET(req:NextRequest){
 
 export async function POST(req:NextRequest){
  try{
-  const payload=await req.json();
+  const rawBody=await req.text();
+  if(rawBody.length>1_000_000)return NextResponse.json({ok:false,error:'payload_too_large'},{status:413});
+  const appSecret=process.env.META_APP_SECRET;
+  if(!appSecret)return NextResponse.json({ok:false,error:'webhook_not_configured'},{status:503});
+  if(!verifyFacebookSignature(rawBody,req.headers.get('x-hub-signature-256'),appSecret))return NextResponse.json({ok:false,error:'invalid_signature'},{status:401});
+  const payload=JSON.parse(rawBody);
   if(payload?.object!=='page')return NextResponse.json({ok:true,ignored:true});
   const s=db();
   const cfg=loadFacebookConfig();
@@ -170,10 +83,13 @@ export async function POST(req:NextRequest){
     const pageId=String(ev.recipient?.id||entry.id||cfg.pageId||'');
     const psid=String(ev.sender.id);
     if(!pageId)continue;
+    if(cfg.pageId&&pageId!==cfg.pageId)continue;
 
-    // Best-effort initial backfill of the latest 200 chats.
-    // It never blocks webhook message saving if historical access is unavailable.
-    void maybeInitialSync(s,pageId,cfg.pageAccessToken);
+    // Queue a durable, deduplicated backfill job. The webhook only acknowledges
+    // after the message is saved; a separate worker performs the slow history sync.
+    const {data:backfill}=await s.from('facebook_sync_jobs').select('id,status').eq('page_id',pageId).eq('job_type','backfill_latest').limit(1).maybeSingle();
+    if(!backfill)await enqueueSync(s,{page_id:pageId,job_type:'backfill_latest',status:'queued'});
+    else if(backfill.status==='failed')await s.from('facebook_sync_jobs').update({status:'retry',attempts:0,available_at:new Date().toISOString(),last_error:null}).eq('id',backfill.id);
 
     // Detect whether this Facebook user is already known BEFORE ensureConversation creates them.
     let wasKnown=false;
@@ -185,19 +101,17 @@ export async function POST(req:NextRequest){
 
     const conv=await ensureConversation(s,pageId,psid);
 
-    // A very old customer outside the initial 200 returns:
-    // fetch that person's full available Messenger history once before saving the new event.
     if(!wasKnown&&cfg.pageAccessToken){
-     try{await syncOneCustomerHistory(s,pageId,psid,conv.id,cfg.pageAccessToken)}
-     catch(e){console.error('facebook lazy customer history sync',e)}
+     const {data:historyJob}=await s.from('facebook_sync_jobs').select('id,status').eq('page_id',pageId).eq('job_type','customer_history').eq('psid',psid).limit(1).maybeSingle();
+     if(!historyJob)await enqueueSync(s,{page_id:pageId,psid,local_conversation_id:conv.id,job_type:'customer_history',status:'queued'});
+     else if(historyJob.status==='failed')await s.from('facebook_sync_jobs').update({status:'retry',attempts:0,available_at:new Date().toISOString(),last_error:null}).eq('id',historyJob.id);
     }
 
     const body=String(msg.text||((msg.attachments||[]).length?'[ลูกค้าส่งไฟล์/รูปภาพ]':''));
     if(!body)continue;
-    const {data:existing}=await s.from('messages').select('id').eq('external_message_id',msg.mid||'').maybeSingle();
-    if(existing)continue;
-    const {error:messageError}=await s.from('messages').insert({conversation_id:conv.id,sender_type:'customer',body,external_message_id:msg.mid||null,is_test:false});
+    const {data:inserted,error:messageError}=await s.from('messages').upsert({conversation_id:conv.id,sender_type:'customer',body,external_message_id:msg.mid||null,is_test:false},{onConflict:'external_message_id',ignoreDuplicates:true}).select('id').maybeSingle();
     if(messageError)throw new Error(`บันทึกข้อความ Facebook ไม่สำเร็จ: ${messageError.message}`);
+    if(!inserted)continue;
     await s.from('conversations').update({updated_at:new Date().toISOString()}).eq('id',conv.id);
     await s.from('ai_runs').insert({conversation_id:conv.id,decision:conv.ai_mode==='auto_reply'?'FACEBOOK_AUTO_REPLY_PENDING':'FACEBOOK_OBSERVE',confidence:1,guard_results:{reply_allowed:conv.ai_mode==='auto_reply',source:'facebook_webhook'}});
     saved++;

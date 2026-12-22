@@ -1,4 +1,6 @@
-# SignAI Phase 3 v1.5 — Supabase Database Persistence
+# SignAI Phase 3 v1.9.3 — Supabase Database Persistence
+
+> Current checked-out release notes identify this repository as v1.9.3. See [V2.0_PLAN.md](./V2.0_PLAN.md) for the security/reliability work in progress. Do not treat the v2.0 work as a release until its verification gates pass.
 
 ต่อยอดจาก v1.4.2 โดยเปลี่ยนหน้าหลักจาก Demo/Local data ไปอ่านและเขียน Supabase จริง
 
@@ -11,6 +13,20 @@
 - Learning Center: อ่าน Candidate, บันทึก Admin answer, Approve → Knowledge
 - ทุก API ตรวจ Supabase Auth ก่อนเข้าข้อมูล
 - Test Chat ยังแยกจาก Production เพื่อไม่ให้ข้อมูลทดสอบปนลูกค้าจริง
+
+## v2.0 implementation status
+
+- [x] Added raw-body Meta SHA-256 signature verification; unsigned/invalid POSTs are denied.
+- [x] Added role permission schema and RLS migration 008; no authenticated account gets data access until explicitly assigned a staff role.
+- [x] Added a durable Facebook sync queue, atomic claim function, retry/backoff worker route, and external-message idempotency.
+- [x] Added Node tests for valid/invalid webhook signatures.
+- [ ] Database migration and direct RLS role tests remain unverified; the first Owner must be assigned explicitly with SQL.
+- [ ] The sync worker requires a configured scheduler and has not been exercised against a mock or live Meta/Supabase service.
+- [x] `npm run typecheck`, `npm test` (3 tests), and `npm run build` pass after restoring locked dependencies from the local npm cache.
+- [x] Added ESLint CLI with the Next.js Core Web Vitals rules; `npm run lint` passes with 3 warnings in existing pages.
+- [x] Upgraded Next.js to 16.5.3, the security-patched release selected by the upgrade tool; typecheck, tests, and production build pass.
+- [ ] Next.js still warns that the `middleware` convention is deprecated; the proxy migration is not included in this security patch.
+- [ ] No live credentials, paid services, real customer data, or deployment were used.
 
 ## ใช้งาน
 1. ใช้ Supabase เดิมที่ตั้งค่าและ Migration 001-003 ครบ 12/12 แล้ว
