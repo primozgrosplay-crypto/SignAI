@@ -2,14 +2,14 @@
 -- assigned, authenticated users receive no business-data access.
 create table if not exists app_staff_roles (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  role text not null check (role in ('owner','admin','secretary','graphic','accounting')),
+  role text not null check (role in ('owner','admin','secretary','graphic','accounting','production','installer','system_creator')),
   active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
 create table if not exists app_role_permissions (
-  role text not null check (role in ('owner','admin','secretary','graphic','accounting')),
+  role text not null check (role in ('owner','admin','secretary','graphic','accounting','production','installer','system_creator')),
   permission text not null check (permission in ('users.manage','settings.manage','customers.read','customers.write','jobs.read','jobs.write','quotes.read','quotes.write','finance.read','finance.write','design.read','design.write','production.read','production.write','chat.read','chat.write','knowledge.read','knowledge.write')),
   enabled boolean not null default false,
   updated_at timestamptz not null default now(),
@@ -21,7 +21,10 @@ insert into app_role_permissions(role,permission,enabled) values
 ('admin','customers.read',true),('admin','customers.write',true),('admin','jobs.read',true),('admin','jobs.write',true),('admin','quotes.read',true),('admin','chat.read',true),('admin','chat.write',true),('admin','design.read',true),('admin','production.read',true),
 ('secretary','users.manage',true),('secretary','customers.read',true),('secretary','customers.write',true),('secretary','jobs.read',true),('secretary','jobs.write',true),('secretary','quotes.read',true),('secretary','quotes.write',true),('secretary','design.read',true),('secretary','production.read',true),('secretary','production.write',true),('secretary','chat.read',true),('secretary','chat.write',true),
 ('graphic','jobs.read',true),('graphic','design.read',true),('graphic','design.write',true),('graphic','production.read',true),
-('accounting','customers.read',true),('accounting','jobs.read',true),('accounting','quotes.read',true),('accounting','finance.read',true),('accounting','finance.write',true)
+('accounting','customers.read',true),('accounting','jobs.read',true),('accounting','quotes.read',true),('accounting','finance.read',true),('accounting','finance.write',true),
+('production','jobs.read',true),('production','production.read',true),('production','production.write',true),
+('installer','jobs.read',true),('installer','production.read',true),('production','chat.read',true),
+('system_creator','users.manage',true),('system_creator','settings.manage',true),('system_creator','customers.read',true),('system_creator','customers.write',true),('system_creator','jobs.read',true),('system_creator','jobs.write',true),('system_creator','quotes.read',true),('system_creator','quotes.write',true),('system_creator','finance.read',true),('system_creator','finance.write',true),('system_creator','design.read',true),('system_creator','design.write',true),('system_creator','production.read',true),('system_creator','production.write',true),('system_creator','chat.read',true),('system_creator','chat.write',true),('system_creator','knowledge.read',true),('system_creator','knowledge.write',true)
 on conflict(role,permission) do nothing;
 
 create or replace function public.app_has_permission(required_permission text)
