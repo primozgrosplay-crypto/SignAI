@@ -1,14 +1,15 @@
 'use client';
 import {useEffect,useState} from 'react';
+import {readCachedData,writeCachedData} from '../../lib/client-data-cache';
 
 type Mode='observe'|'auto_reply'|'human';
 type Channel={id:string;type:string;name:string;active:boolean;default_ai_mode:Mode;conversationCount:number};
 const names:Record<string,string>={facebook:'Facebook',line:'LINE',instagram:'Instagram',tiktok:'TikTok',manual:'เพิ่มเอง'};
 const modes:{id:Mode;label:string;hint:string}[]=[{id:'observe',label:'สังเกตการณ์',hint:'วิเคราะห์และบันทึก แต่ไม่ตอบลูกค้า'},{id:'human',label:'แอดมินตอบเอง',hint:'พักการทำงานของ AI ในช่องทางนี้'},{id:'auto_reply',label:'ตอบอัตโนมัติ',hint:'AI สามารถตอบลูกค้าตามกติกาและฐานความรู้'}];
-async function fetchBotSettings(){const response=await fetch('/api/data?view=bot-settings',{cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error(data.error||'โหลดการตั้งค่าบอตไม่สำเร็จ');return data}
+async function fetchBotSettings(){const response=await fetch('/api/data?view=bot-settings',{cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error(data.error||'โหลดการตั้งค่าบอตไม่สำเร็จ');writeCachedData('/api/data?view=bot-settings',data);return data}
 
 export default function BotPage(){
- const [assistant,setAssistant]=useState<any>({name:'SignAI'}),[channels,setChannels]=useState<Channel[]>([]),[loading,setLoading]=useState(true),[saving,setSaving]=useState(''),[message,setMessage]=useState('');
+ const cached=readCachedData<any>('/api/data?view=bot-settings');const [assistant,setAssistant]=useState<any>(()=>cached?.assistant||{name:'SignAI'}),[channels,setChannels]=useState<Channel[]>(()=>cached?.channels||[]),[loading,setLoading]=useState(!cached),[saving,setSaving]=useState(''),[message,setMessage]=useState('');
  useEffect(()=>{let active=true;fetchBotSettings().then(data=>{if(active){setAssistant(data.assistant||{name:'SignAI'});setChannels(data.channels||[]);setMessage('')}}).catch((e:any)=>{if(active)setMessage(e.message||'โหลดการตั้งค่าบอตไม่สำเร็จ')}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[]);
  async function changeMode(channel:Channel,mode:Mode){if(channel.default_ai_mode===mode)return;if(mode==='auto_reply'&&!window.confirm(`เปิด AI ตอบอัตโนมัติสำหรับ ${names[channel.type]||channel.name} หรือไม่? AI จะตอบลูกค้าผ่านช่องทางนี้ได้`))return;setSaving(channel.id);setMessage('');try{const response=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'set_channel_default_mode',id:channel.id,mode})});const data=await response.json();if(!response.ok)throw new Error(data.error||'บันทึกโหมดไม่สำเร็จ');setChannels(current=>current.map(x=>x.id===channel.id?{...x,default_ai_mode:mode}:x));setMessage(`บันทึกโหมด ${names[channel.type]||channel.name} แล้ว`)}catch(e:any){setMessage(e.message||'บันทึกโหมดไม่สำเร็จ')}finally{setSaving('')}}
  return <section><header className="pagehead"><div><div className="eyebrow">SHARED ASSISTANT · CHANNEL CONTROL</div><h1>บอต AI</h1><p>ผู้ช่วย SignAI ตัวเดียว ใช้ฐานความรู้ร่วมกัน และกำหนดโหมดแยกตามช่องทาง</p></div></header>
