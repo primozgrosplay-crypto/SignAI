@@ -212,4 +212,4 @@ body{background:radial-gradient(ellipse at 85% 4%,rgba(224,235,255,.62),transpar
 .slip-manual{color:#718096;font-size:10px;font-weight:500}
 
 /* Keep slip cards readable on wide screens */
-.slip-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),420px));max-width:1300px;align-items:start}.slip-card-actions button{width:auto;flex:0 1 auto}.slip-card-actions span{flex:1 1 100%;justify-content:flex-end}@media(max-width:1050px){.slip-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}}@media(max-width:700px){.slip-grid{grid-template-columns:1fr}}
+.slip-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),360px));max-width:1120px;align-items:start}.slip-card-actions button{width:auto;flex:0 1 auto}.slip-card-actions span{flex:1 1 100%;justify-content:flex-end}@media(max-width:1050px){.slip-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}}@media(max-width:700px){.slip-grid{grid-template-columns:1fr}}
