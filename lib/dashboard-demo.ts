@@ -1,0 +1,23 @@
+const customers=[
+ {id:'demo-c-1',display_name:'บริษัท ไทยเทรดดิ้ง จำกัด',notes:'ลูกค้าตัวอย่าง · ป้ายตัวอักษรคลินิก',created_at:'2026-12-20T04:00:00Z',updated_at:'2026-12-22T07:30:00Z',jobs:[{id:'demo-j-1',status:'production'}],customer_memories:[]},
+ {id:'demo-c-2',display_name:'ร้านอาหารบ้านสวน',notes:'ลูกค้าตัวอย่าง · ป้ายเมนูหน้าร้าน + สติกเกอร์',created_at:'2026-12-19T04:00:00Z',updated_at:'2026-12-22T06:50:00Z',jobs:[{id:'demo-j-2',status:'ready_for_quote'}],customer_memories:[]},
+ {id:'demo-c-3',display_name:'โครงการคอนโดริเวอร์วิว',notes:'ลูกค้าตัวอย่าง · นัดติดตั้งภายในสัปดาห์นี้',created_at:'2026-12-18T04:00:00Z',updated_at:'2026-12-21T05:20:00Z',jobs:[{id:'demo-j-3',status:'installation'}],customer_memories:[]}];
+const jobs=[
+ {id:'demo-j-1',title:'ป้ายตัวอักษรคลินิก · 3.0 × 0.8 ม.',job_type:'custom_sign',status:'production',summary:'กำลังผลิต · กำหนดส่งวันนี้',created_at:'2026-12-20T04:00:00Z',updated_at:'2026-12-22T07:30:00Z',customers:{id:'demo-c-1',display_name:customers[0].display_name},job_requirements:[]},
+ {id:'demo-j-2',title:'ป้ายเมนูหน้าร้าน + สติกเกอร์',job_type:'custom_sign',status:'ready_for_quote',summary:'รอใบเสนอราคา ฿24,500',created_at:'2026-12-19T04:00:00Z',updated_at:'2026-12-22T06:50:00Z',customers:{id:'demo-c-2',display_name:customers[1].display_name},job_requirements:[]},
+ {id:'demo-j-3',title:'ป้ายโครงการคอนโดริเวอร์วิว',job_type:'custom_sign',status:'installation',summary:'พร้อมติดตั้งภายในสัปดาห์นี้',created_at:'2026-12-18T04:00:00Z',updated_at:'2026-12-21T05:20:00Z',customers:{id:'demo-c-3',display_name:customers[2].display_name},job_requirements:[]}];
+const quotes=[
+ {id:'demo-q-1',quote_no:'QT-670128-001',status:'sent',total:24500,created_at:'2026-12-22T06:50:00Z',customers:{id:'demo-c-2',display_name:customers[1].display_name},jobs:{id:'demo-j-2',title:jobs[1].title},quote_items:[]},
+ {id:'demo-q-2',quote_no:'QT-670128-002',status:'draft',total:11877,created_at:'2026-12-21T05:00:00Z',customers:{id:'demo-c-1',display_name:customers[0].display_name},jobs:{id:'demo-j-1',title:jobs[0].title},quote_items:[]}];
+const inbox=[{id:'demo-chat-1',status:'needs_admin',ai_enabled:true,ai_mode:'observe',created_at:'2026-12-22T07:32:00Z',updated_at:'2026-12-22T07:32:00Z',customers:{id:'demo-c-2',display_name:customers[1].display_name},channels:{id:'demo-channel-fb',type:'facebook',name:'Facebook'},messages:[{id:'demo-m-1',sender_type:'customer',body:'สอบถามราคาป้ายหน้าร้าน ขนาด 2×1 เมตรครับ',is_test:false,created_at:'2026-12-22T07:32:00Z'}],jobs:[jobs[1]]}];
+const financeItems=[{id:'demo-f-1',entry_type:'sale',amount:186500,note:'ยอดขายเดือนนี้ (ตัวอย่าง)',occurred_at:'2026-12-22T07:00:00Z',jobs:{title:jobs[0].title}},{id:'demo-f-2',entry_type:'payment',amount:122000,note:'รับเงินจริงเดือนนี้ (ตัวอย่าง)',occurred_at:'2026-12-21T07:00:00Z',jobs:{title:jobs[0].title}},{id:'demo-f-3',entry_type:'expense',amount:38000,note:'ค่าใช้จ่ายเดือนนี้ (ตัวอย่าง)',occurred_at:'2026-12-20T07:00:00Z',jobs:null}];
+const trend=[{label:'ก.ค. 2569',sales:96000,received:62000},{label:'ส.ค. 2569',sales:120500,received:78000},{label:'ก.ย. 2569',sales:138000,received:92500},{label:'ต.ค. 2569',sales:160000,received:105000},{label:'พ.ย. 2569',sales:174000,received:118000},{label:'ธ.ค. 2569',sales:186500,received:122000}];
+export function dashboardDemo(view:string){
+ if(view==='customers')return {items:customers};
+ if(view==='jobs')return {items:jobs,customers};
+ if(view==='quotes')return {items:quotes};
+ if(view==='inbox')return {items:inbox};
+ if(view==='finance')return {summary:{sales:186500,received:122000,expenses:38000,net:84000},items:financeItems,jobs};
+ if(view==='analytics')return {activeJobs:7,readyJobs:14,received:122000,sales:186500,expenses:38000,alerts:[{title:'มีแชทรอลูกค้าตอบ',detail:'ร้านอาหารบ้านสวน · ตัวอย่าง',href:'/inbox?demo=1'},{title:'งานกำลังผลิต',detail:'บริษัท ไทยเทรดดิ้ง จำกัด · ตัวอย่าง',href:'/jobs?demo=1'}],approvalQueue:inbox,channelBreakdown:[{key:'facebook',label:'Facebook',value:26},{key:'line',label:'LINE',value:14},{key:'instagram',label:'Instagram',value:6}],trend,statusCounts:[{key:'collecting',label:'รับบรีฟ',value:18},{key:'ready_for_quote',label:'ประเมินราคา',value:14},{key:'production',label:'ผลิต',value:7},{key:'installation',label:'ติดตั้ง',value:5}],revenueByType:[{key:'custom_sign',label:'ป้ายสั่งทำ',value:186500}],funnel:[{label:'งานทั้งหมด',value:45},{label:'ข้อมูลพร้อม',value:32},{label:'เสนอราคาแล้ว',value:22},{label:'ตกลงทำ',value:15},{label:'ปิดงาน',value:8}],insights:[{tone:'warn',title:'ยอดขายยังรอรับบางส่วน',detail:'มียอดขายตัวอย่าง ฿186,500 และรับเงินจริง ฿122,000'}]};
+ return {items:[]};
+}
