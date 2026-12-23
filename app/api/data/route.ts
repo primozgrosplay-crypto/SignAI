@@ -18,7 +18,7 @@ async function observeMessage(s:any,conversationId:string,body:string){
 }
 
 async function db(){if(!supabaseConfigured()) throw new Error('Supabase not configured'); const s=await createSupabaseServer(); const {data:{user}}=await s.auth.getUser(); if(!user) throw new Error('Unauthorized'); return s;}
-export async function GET(req:Request){try{const u=new URL(req.url);const view=u.searchParams.get('view')||'dashboard';if(u.searchParams.get('demo')==='1')return NextResponse.json(dashboardDemo(view));const s=await db();
+export async function GET(req:Request){try{const u=new URL(req.url);const view=u.searchParams.get('view')||'dashboard';if(u.searchParams.get('demo')==='1')return NextResponse.json(dashboardDemo(view,u.searchParams.get('segment')||'all'));const s=await db();
  if(view==='customers'){const {data,error}=await s.from('customers').select('id,display_name,notes,created_at,updated_at,jobs(id,status),customer_memories(id,memory_key,summary,approved)').order('updated_at',{ascending:false});if(error)throw error;return NextResponse.json({items:data||[]});}
  if(view==='jobs'){const {data,error}=await s.from('jobs').select('id,title,job_type,status,summary,created_at,updated_at,customers(id,display_name),job_requirements(id,requirement_key,label,value,state)').order('updated_at',{ascending:false});if(error)throw error;return NextResponse.json({items:data||[]});}
  if(view==='quotes'){const {data,error}=await s.from('quotes').select('*,customers(id,display_name,tax_id,tax_branch,billing_address),jobs(id,title,status),quote_items(*)').order('created_at',{ascending:false});if(error)throw error;return NextResponse.json({items:data||[]});}

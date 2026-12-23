@@ -1,7 +1,8 @@
 const customers=[
- {id:'demo-c-1',display_name:'บริษัท ไทยเทรดดิ้ง จำกัด',notes:'ลูกค้าตัวอย่าง · ป้ายตัวอักษรคลินิก',created_at:'2026-12-20T04:00:00Z',updated_at:'2026-12-22T07:30:00Z',jobs:[{id:'demo-j-1',status:'production'}],customer_memories:[]},
+ {id:'demo-c-1',display_name:'บริษัท ไทยเทรดดิ้ง จำกัด',notes:'ลูกค้า VIP · ป้ายตัวอักษรคลินิก',is_vip:true,created_at:'2026-12-20T04:00:00Z',updated_at:'2026-12-22T07:30:00Z',jobs:[{id:'demo-j-1',status:'production'}],customer_memories:[]},
  {id:'demo-c-2',display_name:'ร้านอาหารบ้านสวน',notes:'ลูกค้าตัวอย่าง · ป้ายเมนูหน้าร้าน + สติกเกอร์',created_at:'2026-12-19T04:00:00Z',updated_at:'2026-12-22T06:50:00Z',jobs:[{id:'demo-j-2',status:'ready_for_quote'}],customer_memories:[]},
- {id:'demo-c-3',display_name:'โครงการคอนโดริเวอร์วิว',notes:'ลูกค้าตัวอย่าง · นัดติดตั้งภายในสัปดาห์นี้',created_at:'2026-12-18T04:00:00Z',updated_at:'2026-12-21T05:20:00Z',jobs:[{id:'demo-j-3',status:'installation'}],customer_memories:[]}];
+ {id:'demo-c-3',display_name:'โครงการคอนโดริเวอร์วิว',notes:'ลูกค้า VIP · นัดติดตั้งภายในสัปดาห์นี้',is_vip:true,created_at:'2026-12-18T04:00:00Z',updated_at:'2026-12-21T05:20:00Z',jobs:[{id:'demo-j-3',status:'installation'}],customer_memories:[]},
+ ...['คลินิกสุขใจ','บริษัท พีเอส โปรดักส์ จำกัด','ร้านกาแฟริมสวน','โรงเรียนแสงทอง','คุณวราภรณ์','บริษัท เอ็นพี ดีไซน์ จำกัด'].map((name,i)=>({id:`demo-c-${i+4}`,display_name:name,notes:'ลูกค้าใหม่เดือนนี้ · ข้อมูลตัวอย่าง',created_at:`2026-12-${String(16-i).padStart(2,'0')}T06:00:00Z`,updated_at:`2026-12-${String(16-i).padStart(2,'0')}T06:00:00Z`,jobs:[],customer_memories:[]}))];
 const jobs=[
  {id:'demo-j-1',title:'ป้ายตัวอักษรคลินิก · 3.0 × 0.8 ม.',job_type:'custom_sign',status:'production',summary:'กำลังผลิต · กำหนดส่งวันนี้',created_at:'2026-12-20T04:00:00Z',updated_at:'2026-12-22T07:30:00Z',customers:{id:'demo-c-1',display_name:customers[0].display_name},job_requirements:[]},
  {id:'demo-j-2',title:'ป้ายเมนูหน้าร้าน + สติกเกอร์',job_type:'custom_sign',status:'ready_for_quote',summary:'รอใบเสนอราคา ฿24,500',created_at:'2026-12-19T04:00:00Z',updated_at:'2026-12-22T06:50:00Z',customers:{id:'demo-c-2',display_name:customers[1].display_name},job_requirements:[]},
@@ -12,8 +13,8 @@ const quotes=[
 const inbox=[{id:'demo-chat-1',status:'needs_admin',ai_enabled:true,ai_mode:'observe',created_at:'2026-12-22T07:32:00Z',updated_at:'2026-12-22T07:32:00Z',customers:{id:'demo-c-2',display_name:customers[1].display_name},channels:{id:'demo-channel-fb',type:'facebook',name:'Facebook'},messages:[{id:'demo-m-1',sender_type:'customer',body:'สอบถามราคาป้ายหน้าร้าน ขนาด 2×1 เมตรครับ',is_test:false,created_at:'2026-12-22T07:32:00Z'}],jobs:[jobs[1]]}];
 const financeItems=[{id:'demo-f-1',entry_type:'sale',amount:186500,note:'ยอดขายเดือนนี้ (ตัวอย่าง)',occurred_at:'2026-12-22T07:00:00Z',jobs:{title:jobs[0].title}},{id:'demo-f-2',entry_type:'payment',amount:122000,note:'รับเงินจริงเดือนนี้ (ตัวอย่าง)',occurred_at:'2026-12-21T07:00:00Z',jobs:{title:jobs[0].title}},{id:'demo-f-3',entry_type:'expense',amount:38000,note:'ค่าใช้จ่ายเดือนนี้ (ตัวอย่าง)',occurred_at:'2026-12-20T07:00:00Z',jobs:null}];
 const trend=[{label:'ก.ค. 2569',sales:96000,received:62000},{label:'ส.ค. 2569',sales:120500,received:78000},{label:'ก.ย. 2569',sales:138000,received:92500},{label:'ต.ค. 2569',sales:160000,received:105000},{label:'พ.ย. 2569',sales:174000,received:118000},{label:'ธ.ค. 2569',sales:186500,received:122000}];
-export function dashboardDemo(view:string){
- if(view==='customers')return {items:customers};
+export function dashboardDemo(view:string,segment='all'){
+ if(view==='customers')return {items:segment==='new'?customers.slice(0,9):segment==='vip'?customers.filter(x=>x.is_vip):customers.slice(0,3),total:segment==='new'?9:segment==='vip'?customers.filter(x=>x.is_vip).length:128,segment};
  if(view==='jobs')return {items:jobs,customers};
  if(view==='quotes')return {items:quotes};
  if(view==='inbox')return {items:inbox};
