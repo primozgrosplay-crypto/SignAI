@@ -3,11 +3,14 @@ import {useEffect,useMemo,useState} from 'react';
 
 type AnyRow=any;
 const statusText:Record<string,string>={open:'กำลังคุย',waiting_customer:'รอลูกค้า',needs_admin:'ต้องให้แอดมินดู',closed:'ปิดการสนทนา'};
+const inboxCacheKey='signai-inbox-online-cache-v1';
+function readInboxCache(){if(typeof window==='undefined'||!document.cookie.split(';').some(x=>x.trim()==='signai-app-mode=online'))return null;try{const value=localStorage.getItem(inboxCacheKey);return value?JSON.parse(value):null}catch{return null}}
 const Avatar=({customer,large=false}:{customer:any,large?:boolean})=>{const name=customer?.display_name||'ลูกค้า',src=customer?.avatar_url||'';return <div className={'avatar '+(large?'large':'')}>{src?<img src={src} alt={name} referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display='none';const n=e.currentTarget.nextElementSibling as HTMLElement|null;if(n)n.style.display='grid'}}/>:null}<span style={{display:src?'none':'grid'}}>{name.slice(0,1)}</span></div>};
 export default function Page(){
- const [items,setItems]=useState<AnyRow[]>([]),[sel,setSel]=useState(''),[text,setText]=useState(''),[q,setQ]=useState(''),[filter,setFilter]=useState('all'),[busy,setBusy]=useState(false),[tab,setTab]=useState<'customer'|'ai'>('ai');
- async function load(){const r=await fetch('/api/data?view=inbox'+(new URLSearchParams(window.location.search).get('demo')==='1'?'&demo=1':'' ),{cache:'no-store'}),d=await r.json();setItems(d.items||[]);const requested=new URLSearchParams(window.location.search).get('conversation');setSel(old=>old||(requested&&d.items?.some((x:any)=>x.id===requested)?requested:(d.items?.[0]?.id||'')))}
- useEffect(()=>{const initial=window.setTimeout(()=>{void load()},0);const t=window.setInterval(()=>{void load()},15000);return()=>{window.clearTimeout(initial);window.clearInterval(t)}},[]);
+ const cached=readInboxCache();const [items,setItems]=useState<AnyRow[]>(()=>cached?.items||[]),[sel,setSel]=useState<string>(()=>{const requested=typeof window==='undefined'?'':new URLSearchParams(window.location.search).get('conversation')||'';return requested||cached?.selected||cached?.items?.[0]?.id||''}),[text,setText]=useState(''),[q,setQ]=useState(''),[filter,setFilter]=useState('all'),[busy,setBusy]=useState(false),[tab,setTab]=useState<'customer'|'ai'>('ai');
+ async function load(){const r=await fetch('/api/data?view=inbox'+(new URLSearchParams(window.location.search).get('demo')==='1'?'&demo=1':'' ),{cache:'no-store'}),d=await r.json();if(!r.ok)throw new Error(d.error||'โหลด Inbox ไม่สำเร็จ');setItems(d.items||[]);const requested=new URLSearchParams(window.location.search).get('conversation');setSel(old=>old&&d.items?.some((x:any)=>x.id===old)?old:(requested&&d.items?.some((x:any)=>x.id===requested)?requested:(d.items?.[0]?.id||'')))}
+ useEffect(()=>{void load().catch(()=>{});const t=window.setInterval(()=>{void load().catch(()=>{})},15000);return()=>window.clearInterval(t)},[]);
+ useEffect(()=>{if(document.cookie.split(';').some(x=>x.trim()==='signai-app-mode=online'))try{localStorage.setItem(inboxCacheKey,JSON.stringify({items,selected:sel}))}catch{}},[items,sel]);
  const c=useMemo(()=>items.find(x=>x.id===sel),[items,sel]);
  const currentMode=(row:any)=>(row?.ai_mode||(!row?.ai_enabled?'human':'observe'));
  const threadMessages=useMemo(()=>{const src=c?.messages||[];const seen=new Set<string>();return src.filter((m:any)=>{const key=m.id?`id:${m.id}`:`msg:${m.sender_type||''}:${m.body||''}:${m.created_at||''}`;if(seen.has(key))return false;seen.add(key);return true})},[c]);
