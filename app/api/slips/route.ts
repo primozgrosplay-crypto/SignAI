@@ -27,16 +27,16 @@ export async function GET(req:NextRequest){
  try{
   const a=await access(req);if(!a)return denied();
   const {data,error}=await a.s.from('slip_verifications').select('id,status,bank_name,sender_name,amount,expected_amount,transaction_ref,transaction_at,note,created_at,account_matched,source_conversation_id').order('created_at',{ascending:false}).limit(100);
-  if(error)return NextResponse.json({...thunderSlipStatus(),enabled:false,items:[],error:'กรุณาติดตั้ง migration 011_slip_verification.sql'},{status:503});
+  if(error)return NextResponse.json({...await thunderSlipStatus(),enabled:false,items:[],error:'กรุณาติดตั้ง migration 011_slip_verification.sql'},{status:503});
   const {data:issues,error:issueError}=await a.s.from('slip_inbox_jobs').select('id,conversation_id,status,created_at').eq('status','review').order('created_at',{ascending:false}).limit(50);
-  if(issueError)return NextResponse.json({...thunderSlipStatus(),enabled:false,items:[],error:'กรุณาติดตั้ง migration 011_slip_verification.sql'},{status:503});
-  return NextResponse.json({...thunderSlipStatus(),items:data||[],issues:issues||[]});
+  if(issueError)return NextResponse.json({...await thunderSlipStatus(),enabled:false,items:[],error:'กรุณาติดตั้ง migration 011_slip_verification.sql'},{status:503});
+  return NextResponse.json({...await thunderSlipStatus(),items:data||[],issues:issues||[]});
  }catch{return NextResponse.json({error:'โหลดรายการสลิปไม่สำเร็จ'},{status:500})}
 }
 export async function POST(req:NextRequest){
  try{
   const a=await access(req,true);if(!a)return denied();
-  if(!thunderSlipStatus().enabled)return NextResponse.json({error:'Thunder ยังปิดใช้งานอยู่'},{status:403});
+  if(!(await thunderSlipStatus()).enabled)return NextResponse.json({error:'Thunder ยังปิดใช้งานอยู่'},{status:403});
   const length=Number(req.headers.get('content-length')||0);
   if(!length||length>4*1024*1024+65536)return NextResponse.json({error:'รูปต้องมีขนาดไม่เกิน 4 MB'},{status:413});
   const form=await req.formData(),file=form.get('image'),expected=Number(form.get('expectedAmount'));

@@ -12,7 +12,7 @@ function trustedImageUrl(value:string){
 }
 
 export async function enqueueSlipImages(s:any,messageId:string,conversationId:string,attachments:any[]){
- if(!thunderInboxEnabled())return;
+ if(!await thunderInboxEnabled())return;
  const rows=(attachments||[]).flatMap((a:any,index:number)=>{
   const url=String(a?.payload?.url||'');
   return a?.type==='image'&&trustedImageUrl(url)?[{message_id:messageId,conversation_id:conversationId,attachment_index:index,image_url:url,status:'queued'}]:[];
@@ -33,7 +33,7 @@ async function downloadImage(url:string){
 
 // Called by the authenticated Facebook sync worker. Each job is claimed once.
 export async function processSlipInboxJob(s:any){
- if(!thunderInboxEnabled())return false;
+ if(!await thunderInboxEnabled())return false;
  const {data:jobs,error}=await s.rpc('claim_slip_inbox_job');
  if(error)throw error;
  const job=jobs?.[0];if(!job)return false;

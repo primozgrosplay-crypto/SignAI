@@ -1,14 +1,14 @@
-export function thunderSlipStatus(){
- const enabled=process.env.THUNDER_SLIP_ENABLED==='true' && Boolean(process.env.THUNDER_API_KEY?.trim());
- return {enabled,inboxEnabled:enabled && process.env.THUNDER_SLIP_AUTO_INBOX==='true'};
+import {readThunderSettings} from './thunder-settings';
+
+export async function thunderSlipStatus(){
+ const c=await readThunderSettings();return {enabled:c.enabled,inboxEnabled:c.inboxEnabled};
 }
-export function thunderInboxEnabled(){
- return thunderSlipStatus().enabled && process.env.THUNDER_SLIP_AUTO_INBOX==='true';
-}
+export async function thunderInboxEnabled(){return (await readThunderSettings()).inboxEnabled}
 
 export async function verifyThunderSlip(input:File|string,expectedAmount?:number){
- if(!thunderSlipStatus().enabled)throw new Error('Thunder ยังไม่เปิดใช้งาน');
- const headers:Record<string,string>={Authorization:'Bearer '+process.env.THUNDER_API_KEY};
+ const config=await readThunderSettings();
+ if(!config.enabled)throw new Error('Thunder ยังไม่เปิดใช้งาน');
+const headers:Record<string,string>={Authorization:'Bearer '+config.apiKey};
  let body:BodyInit;
  if(typeof input==='string'){
   headers['Content-Type']='application/json';
