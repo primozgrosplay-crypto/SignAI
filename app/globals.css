@@ -237,3 +237,13 @@ html[data-font-size="small"] body{zoom:.95}html[data-font-size="large"] body{zoo
   .side .nav{max-height:45vh;max-height:45dvh}
   .side .admin-session-wrap{margin-top:10px}
 }
+
+.slip-verification-panel{margin:0 0 16px;padding:20px}
+.slip-verification-panel .panelhead h2{display:flex;align-items:center;gap:8px}
+.slip-verification-fields{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+.slip-verification-fields label{display:grid;gap:6px;font-size:13px;color:#52627a}
+.slip-verification-fields input{max-width:100%;padding:10px;border:1px solid #d5deec;border-radius:9px;background:#fff}
+.slip-verification-fields button{width:auto;margin:0;display:flex;align-items:center;gap:8px}
+.slip-verification-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.slip-verification-list article{display:grid;gap:5px;padding:14px;border:1px solid #e0e7f3;border-radius:12px}
+.slip-verification-list small{color:#64748b}

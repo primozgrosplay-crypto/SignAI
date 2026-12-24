@@ -2,6 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 import {loadFacebookConfig} from '../../../../lib/facebook-config';
 import {verifyFacebookSignature} from '../../../../lib/facebook-signature.mjs';
+import {enqueueSlipImages} from '../../../../lib/slip-inbox';
 
 export const dynamic='force-dynamic';
 export const maxDuration=60;
@@ -111,6 +112,14 @@ export async function POST(req:NextRequest){
     if(!body)continue;
     const {data:inserted,error:messageError}=await s.from('messages').upsert({conversation_id:conv.id,sender_type:'customer',body,external_message_id:msg.mid||null,is_test:false},{onConflict:'external_message_id',ignoreDuplicates:true}).select('id').maybeSingle();
     if(messageError)throw new Error(`บันทึกข้อความ Facebook ไม่สำเร็จ: ${messageError.message}`);
+    if((msg.attachments||[]).some((a:any)=>a.type==='image')){
+     let messageId=inserted?.id;
+     if(!messageId&&msg.mid){
+      const {data:existing}=await s.from('messages').select('id').eq('external_message_id',msg.mid).maybeSingle();
+      messageId=existing?.id;
+     }
+     if(messageId)await enqueueSlipImages(s,messageId,conv.id,msg.attachments);
+    }
     if(!inserted)continue;
     await s.from('conversations').update({updated_at:new Date().toISOString()}).eq('id',conv.id);
     await s.from('ai_runs').insert({conversation_id:conv.id,decision:conv.ai_mode==='auto_reply'?'FACEBOOK_AUTO_REPLY_PENDING':'FACEBOOK_OBSERVE',confidence:1,guard_results:{reply_allowed:conv.ai_mode==='auto_reply',source:'facebook_webhook'}});
