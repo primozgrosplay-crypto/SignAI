@@ -247,3 +247,32 @@ html[data-font-size="small"] body{zoom:.95}html[data-font-size="large"] body{zoo
 .slip-verification-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
 .slip-verification-list article{display:grid;gap:5px;padding:14px;border:1px solid #e0e7f3;border-radius:12px}
 .slip-verification-list small{color:#64748b}
+
+/* Quotation document preview */
+.quote-overlay{position:fixed;inset:0;z-index:1000;background:#18213b99;overflow:auto;padding:24px}
+.quote-preview-shell{max-width:850px;margin:auto}
+.quote-preview-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:12px}
+.quote-preview-message{background:#fff4da;padding:10px;border-radius:8px}
+.quote-paper{background:white;color:#18233a;padding:42px;box-shadow:0 10px 35px #17233b33;min-height:650px;border-radius:5px}
+.quote-paper-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.quote-paper-head>div:last-child{text-align:right}
+.quote-paper h1,.quote-paper h2,.quote-paper p{margin:4px 0}
+.quote-paper img{max-width:130px;max-height:85px;object-fit:contain}
+.quote-paper hr{border:0;border-top:1px solid #d7dfec;margin:22px 0}
+.quote-paper table{width:100%;border-collapse:collapse;margin:22px 0}
+.quote-paper th,.quote-paper td{padding:10px;border-bottom:1px solid #dde3ed;text-align:right}
+.quote-paper th:first-child,.quote-paper td:first-child{text-align:left}
+.quote-paper-totals,.quote-signature{text-align:right;margin-top:20px}
+.quote-signature{margin-top:48px}
+.quote-actions{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:600px){.quote-overlay{padding:8px}.quote-paper{padding:16px}.quote-paper-head{flex-wrap:wrap}}
+@media print{
+ body:has(#quote-print-root) > *:not(#quote-print-root){display:none!important}
+ body:has(#quote-print-root){background:white!important;margin:0!important}
+ #quote-print-root{position:static!important;display:block!important;overflow:visible!important;background:white!important;padding:0!important}
+ #quote-print-root .quote-preview-tools,#quote-print-root .quote-preview-message{display:none!important}
+ #quote-print-root .quote-preview-shell{max-width:none!important;margin:0!important}
+ #quote-print-root .quote-paper{box-shadow:none!important;border:0!important;padding:8mm!important;min-height:0!important}
+ .quote-paper tr,.quote-signature{break-inside:avoid}
+ @page{size:A4;margin:12mm}
+}
