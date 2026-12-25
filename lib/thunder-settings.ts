@@ -9,7 +9,7 @@ export function thunderSettingsDb(){
 }
 
 export async function readThunderSettings(){
- if(process.env.SIGNAI_LOCAL_DEV==='1')return {apiKey:'',enabled:false,inboxEnabled:false};
+ if(process.env.SIGNAI_OFFLINE_PREVIEW==='1')return {apiKey:'',enabled:false,inboxEnabled:false};
  try{
   const {data,error}=await thunderSettingsDb().from('slip_provider_settings').select('api_key,enabled,auto_inbox').eq('id',true).single();
   if(error||!data)return {apiKey:'',enabled:false,inboxEnabled:false};

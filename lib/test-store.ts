@@ -8,7 +8,7 @@ export type TestSession={id:string;customerId:string;messages:StoredMessage[];re
 export type LearningCandidate={id:string;question:string;aiAnswer:string;adminAnswer:string;reason:string;source:'test_chat'|'manual'|'auto'|'admin_correction';status:'waiting'|'review'|'approved'|'ignored';count:number;createdAt:string;updatedAt:string};
 export type StoredKnowledge={id:string;title:string;category:string;content:string;keywords:string[];status:'approved'|'draft';sourceCandidateId?:string;createdAt:string;updatedAt:string};
 type Store={customers:TestCustomer[];sessions:TestSession[];learningCandidates:LearningCandidate[];knowledge:StoredKnowledge[]};
-const file=path.join(process.cwd(),process.env.SIGNAI_LOCAL_DEV==='1'?'.signai-local/app-data':'data','signai-local.json');
+const file=path.join(process.cwd(),process.env.SIGNAI_OFFLINE_PREVIEW==='1'?'.signai-preview':'data','signai-local.json');
 const empty=():Store=>({customers:[],sessions:[],learningCandidates:[],knowledge:[]});
 function normalize(raw:any):Store{return {customers:Array.isArray(raw?.customers)?raw.customers:[],sessions:Array.isArray(raw?.sessions)?raw.sessions:[],learningCandidates:Array.isArray(raw?.learningCandidates)?raw.learningCandidates:[],knowledge:Array.isArray(raw?.knowledge)?raw.knowledge:[]};}
 function ensure(){fs.mkdirSync(path.dirname(file),{recursive:true});if(!fs.existsSync(file))fs.writeFileSync(file,JSON.stringify(empty(),null,2),'utf8');}
