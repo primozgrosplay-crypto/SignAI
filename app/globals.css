@@ -276,3 +276,45 @@ html[data-font-size="small"] body{zoom:.95}html[data-font-size="large"] body{zoo
  .quote-paper tr,.quote-signature{break-inside:avoid}
  @page{size:A4;margin:12mm}
 }
+/* Accounting navigation and document prototypes */
+.accounting-layout{display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;align-items:start}
+.accounting-rail{background:linear-gradient(165deg,#303fc5,#6637dd);border-radius:14px;padding:8px;position:sticky;top:16px;z-index:5;box-shadow:0 8px 22px #3c3da51c}
+.accounting-rail-title{font-size:11px;color:#e2e5ff;text-align:center;padding:9px 2px 12px}
+.accounting-rail-item{position:relative;margin:3px 0}
+.accounting-rail-item>button{width:100%;min-height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:transparent;border:0;border-radius:9px;color:#fff;font-weight:700}
+.accounting-rail-item>button svg:last-child{display:none}
+.accounting-rail-item>button:hover,.accounting-rail-item>button.selected{background:#ffffff2e}
+.accounting-rail-item>button.selected{box-shadow:inset 3px 0 #c6d5ff}
+.accounting-flyout{position:absolute;left:calc(100% + 8px);top:0;min-width:230px;padding:10px;background:white;color:#17233b;border:1px solid #dce3f2;border-radius:12px;box-shadow:0 12px 30px #1f315535;z-index:10}
+.accounting-flyout strong{display:block;padding:8px 10px;color:#5637c6}
+.accounting-flyout button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:7px;padding:9px 10px;color:#34435d}
+.accounting-flyout button:hover,.accounting-flyout button.selected{background:#eeebff;color:#5035bd}
+.accounting-content{min-width:0;background:#fff;border:1px solid #dce4f2;border-radius:15px;padding:18px;box-shadow:var(--shadow)}
+.accounting-tabs{display:flex;gap:7px;flex-wrap:wrap;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid #e3e8f3}
+.accounting-tabs button{border:1px solid #dce3f0;border-radius:20px;background:#fff;color:#445471;padding:8px 13px;font-weight:650}
+.accounting-tabs button.selected{background:#ebe9ff;border-color:#b9adf7;color:#5134c1}
+.accounting-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 16px}
+.accounting-heading h2,.accounting-heading small{margin:0}
+.accounting-heading small{color:#73819a}
+.accounting-heading button{display:flex;align-items:center;gap:6px;padding:10px 14px}
+.accounting-notice{background:#f2f1ff;color:#51478b;padding:12px 15px;border:1px solid #ddd8ff;border-radius:10px;margin:12px 0}
+.accounting-notice p{margin:5px 0}
+.accounting-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;color:#687791;font-size:13px}
+.accounting-toolbar label{display:flex;align-items:center;gap:8px;border:1px solid #d8e0ef;border-radius:9px;padding:8px 10px}
+.accounting-toolbar input{border:0;outline:0;min-width:0;font:inherit}
+.accounting-table-wrap{overflow:auto;border:1px solid #e0e6f2;border-radius:10px}
+.accounting-table{width:100%;border-collapse:collapse;min-width:620px}
+.accounting-table th,.accounting-table td{padding:12px;text-align:left;border-bottom:1px solid #e5eaf3}
+.accounting-table th{background:#eef0ff;color:#44348d;font-size:13px}
+.accounting-modal{position:fixed;inset:0;z-index:100;background:#17233b80;display:flex;align-items:center;justify-content:center;padding:14px}
+.accounting-dialog{background:#fff;border-radius:15px;padding:22px;width:min(650px,100%);max-height:90vh;overflow:auto;box-shadow:0 14px 40px #17233b44}
+.accounting-dialog>.primary-btn{padding:10px 18px}
+@media(max-width:800px){
+ .accounting-layout{grid-template-columns:1fr}
+ .accounting-rail{position:relative;top:auto;display:flex;flex-wrap:wrap;gap:4px}
+ .accounting-rail-title{width:100%;text-align:left;padding:5px}
+ .accounting-rail-item>button{min-height:48px;width:auto;padding:6px 12px;flex-direction:row}
+ .accounting-flyout{left:0;top:100%}
+ .accounting-content{padding:12px}
+ .accounting-toolbar{flex-wrap:wrap}
+}
