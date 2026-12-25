@@ -77,6 +77,23 @@ export async function POST(req:Request){try{if(isDemoMode(req))return NextRespon
   const rows=clean.map((x:any,i:number)=>({...x,quote_id:quote.id,position:i,line_total:base[i]}));const {error:ie}=await s.from('quote_items').insert(rows);if(ie){await s.from('quotes').delete().eq('id',quote.id);throw ie;}
   return NextResponse.json({item:{...quote,quote_items:rows}});
  }
+ if(b.action==='update_quote'){
+  const id=String(b.id||''),mode=String(b.price_mode||''),lines=Array.isArray(b.items)?b.items:[];
+  if(!id||!['exclusive','inclusive'].includes(mode)||!lines.length||lines.length>50)return NextResponse.json({error:'ข้อมูลใบเสนอราคาไม่ครบ'},{status:400});
+  const clean=lines.map((x:any)=>({description:String(x.description||'').trim(),quantity:Number(x.quantity),unit_price:Number(x.unit_price)}));
+  if(clean.some((x:any)=>!x.description||x.description.length>240||!Number.isFinite(x.quantity)||x.quantity<=0||!Number.isFinite(x.unit_price)||x.unit_price<0))return NextResponse.json({error:'ตรวจสอบรายการอีกครั้ง'},{status:400});
+  const {data:old,error:oe}=await s.from('quotes').select('*').eq('id',id).single();if(oe)throw oe;
+  const {data:oldItems,error:ie}=await s.from('quote_items').select('*').eq('quote_id',id);if(ie)throw ie;
+  const base=clean.map((x:any)=>Math.round(x.quantity*x.unit_price*100)/100),raw=Math.round(base.reduce((a:number,n:number)=>a+n,0)*100)/100;
+  const subtotal=mode==='exclusive'?raw:Math.round(raw/1.07*100)/100,vat=mode==='exclusive'?Math.round(raw*.07*100)/100:Math.round((raw-subtotal)*100)/100,total=mode==='exclusive'?Math.round((raw+vat)*100)/100:raw;
+  const rows=clean.map((x:any,i:number)=>({...x,quote_id:id,position:i,line_total:base[i]}));
+  const {error:del}=await s.from('quote_items').delete().eq('quote_id',id);if(del)throw del;
+  const {error:ins}=await s.from('quote_items').insert(rows);
+  if(ins){if(oldItems?.length)await s.from('quote_items').insert(oldItems);throw ins;}
+  const {data:updated,error:up}=await s.from('quotes').update({price_mode:mode,vat_rate:7,subtotal,vat_amount:vat,total,valid_until:b.valid_until||null,note:String(b.note||'').trim()||null,updated_at:new Date().toISOString()}).eq('id',id).select().single();
+  if(up){await s.from('quote_items').delete().eq('quote_id',id);if(oldItems?.length)await s.from('quote_items').insert(oldItems);throw up;}
+  return NextResponse.json({item:{...updated,quote_items:rows}});
+ }
  if(b.action==='update_quote_status'){const status=String(b.status||'');if(!['draft','sent','accepted','rejected','expired'].includes(status))return NextResponse.json({error:'สถานะใบเสนอราคาไม่ถูกต้อง'},{status:400});const {data,error}=await s.from('quotes').update({status,updated_at:new Date().toISOString()}).eq('id',b.id).select().single();if(error)throw error;return NextResponse.json({item:data});}
  if(b.action==='seed_job_requirements'){const defaults=[['sign_type','ประเภทป้าย'],['dimensions','ขนาดป้าย'],['letter_count','จำนวนตัวอักษร'],['material','วัสดุ'],['light_type','ประเภทไฟ / สีไฟ'],['installation','จุดติดตั้ง / ความสูง'],['site_photo','รูปหน้างาน'],['artwork','โลโก้ / ไฟล์แบบ']];const rows=defaults.map(([requirement_key,label])=>({job_id:b.job_id,requirement_key,label,state:'missing'}));const {data,error}=await s.from('job_requirements').upsert(rows,{onConflict:'job_id,requirement_key'}).select();if(error)throw error;return NextResponse.json({items:data||[]});}
  if(b.action==='create_conversation'){let channelId=b.channel_id; if(!channelId){const {data:ch}=await s.from('channels').select('id').eq('type','manual').limit(1).maybeSingle();channelId=ch?.id;if(!channelId){const {data:nc,error:ce}=await s.from('channels').insert({type:'manual',name:'Admin Manual'}).select('id').single();if(ce)throw ce;channelId=nc.id;}}const {data:channel}=await s.from('channels').select('default_ai_mode').eq('id',channelId).maybeSingle();const defaultMode=channel?.default_ai_mode||'observe';let {data,error}=await s.from('conversations').insert({customer_id:b.customer_id,channel_id:channelId,status:'open',ai_enabled:defaultMode==='auto_reply',ai_mode:defaultMode}).select().single();if(error&&String(error.message||'').includes('ai_mode')){const legacy=await s.from('conversations').insert({customer_id:b.customer_id,channel_id:channelId,status:'open',ai_enabled:false}).select().single();data=legacy.data;error=legacy.error as any;}if(error)throw error;return NextResponse.json({item:data});}

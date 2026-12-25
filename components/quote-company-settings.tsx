@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-const fields=[['name','ชื่อร้าน'],['address','ที่อยู่ร้าน'],['tax_id','เลขผู้เสียภาษี'],['phone','โทรศัพท์'],['logo_url','URL โลโก้ HTTPS'],['signer','ชื่อผู้ลงนาม']];
+const fields=[['name','ชื่อร้าน'],['address','ที่อยู่ร้าน'],['tax_id','เลขผู้เสียภาษี'],['phone','โทรศัพท์'],['email','อีเมล'],['logo_url','URL โลโก้ HTTPS'],['signer','ชื่อผู้ลงนาม']];
 export default function QuoteCompanySettings(){
  const [form,setForm]=useState<Record<string,string>>({}),[msg,setMsg]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{fetch('/api/quote-company',{cache:'no-store'}).then(r=>r.json()).then(d=>d.error?setMsg(d.error):setForm(d)).catch(()=>setMsg('โหลดข้อมูลร้านไม่ได้'))},[]);
