@@ -594,3 +594,15 @@ fieldset.bill-editor-body{min-width:0}
 .invoice-list .invoice-more summary{display:grid;place-items:center;width:40px;height:38px;padding:0;cursor:pointer;background:#f3f0ff;color:#4934be}
 .invoice-list .invoice-more[open] summary{background:#5540df;color:white}
 .invoice-list .invoice-more>div button:hover{background:#f1edff}
+
+/* Keep accounting actions compact beside their headings. */
+.accounting-heading > div { flex: 1 1 auto; min-width: 0; }
+.accounting-heading > button {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 100%;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .accounting-heading { flex-wrap: wrap; }
+}
