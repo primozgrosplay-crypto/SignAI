@@ -1,11 +1,13 @@
 import {createServerClient} from '@supabase/ssr';
 import {NextResponse,type NextRequest} from 'next/server';
 function getSupabaseConfig(req:NextRequest){
+ if(process.env.SIGNAI_LOCAL_DEV==='1')return {url:process.env.NEXT_PUBLIC_SUPABASE_URL||'',anonKey:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||''};
  const raw=req.cookies.get('signai-supabase-config')?.value;
  if(raw){try{const b64=raw.replace(/-/g,'+').replace(/_/g,'/');const json=decodeURIComponent(Array.prototype.map.call(atob(b64),(c:string)=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''));return JSON.parse(json)}catch{}}
  return {url:process.env.NEXT_PUBLIC_SUPABASE_URL||'',anonKey:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||''};
 }
 export async function proxy(req:NextRequest){
+ if(process.env.SIGNAI_LOCAL_DEV==='1'&&(/^\/api\/(facebook|test-fb-history|provider-test)(\/|$)/.test(req.nextUrl.pathname)||req.nextUrl.pathname==='/api/supabase-setup'&&req.method==='POST'))return NextResponse.json({error:'ปิดการเชื่อมต่อภายนอกในโหมดพัฒนาในเครื่อง'},{status:403});
  const c=getSupabaseConfig(req);if(!c.url||!c.anonKey)return NextResponse.next();
  let res=NextResponse.next({request:req});
  const supabase=createServerClient(c.url,c.anonKey,{cookies:{getAll:()=>req.cookies.getAll(),setAll(items){items.forEach(({name,value})=>req.cookies.set(name,value));res=NextResponse.next({request:req});items.forEach(({name,value,options})=>res.cookies.set(name,value,options));}}});
