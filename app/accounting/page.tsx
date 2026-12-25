@@ -66,7 +66,7 @@ export default function AccountingPage(){
    const existing=drafts.find(x=>x.sourceId===d.id&&x.doc===kind);
    setStatus('');if(existing){setBillPreview(false);setEditingBill(existing)}else setConversion({source:d,kind});
   }}/>:<>
-     <div className="accounting-heading"><div><small>{current.label}</small><h2>{label}</h2></div>{group!=='tax'&&group!=='reports'&&group!=='statements'&&group!=='settings'&&<button className="primary-btn" onClick={()=>{setForm(fresh(doc));setStatus('')}}><Plus size={16}/> สร้างร่างใหม่</button>}</div>
+     <div className="accounting-heading"><div><small>{current.label}</small><h2>{label}</h2></div>{group!=='tax'&&group!=='reports'&&group!=='statements'&&group!=='settings'&&<button className="primary-btn" onClick={()=>{setForm(fresh(doc));setStatus('')}}><Plus size={16}/> สร้างใหม่</button>}</div>
      {group==='settings'?<div className="accounting-notice">จัดการชื่อร้าน ที่อยู่ เลขผู้เสียภาษี และโลโก้ได้ที่ <a href="/settings">ตั้งค่าระบบ</a></div>:
       group==='tax'||group==='reports'||group==='statements'?<div className="accounting-notice"><b>พื้นที่ต้นแบบ {label}</b><p>รายงานจะแสดงจากเอกสารที่ผ่านการบันทึกบัญชีเมื่อเชื่อมระบบจริง</p></div>:
       <><div className="accounting-notice">ต้นแบบออฟไลน์ · ร่างเก็บในเบราว์เซอร์นี้ ยังไม่ออกเอกสารภาษีจริง</div>
