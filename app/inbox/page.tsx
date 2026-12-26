@@ -66,7 +66,7 @@ export default function Page(){
 body:has(.inbox-page) .main{max-width:none!important;width:100%!important;margin:0!important;padding:20px 22px 18px!important}
 .inbox-page{width:100%;max-width:none;margin:0}
 .inbox-page .pagehead{margin-bottom:14px}
-.inbox-page .inboxgrid.premium.workflow{width:100%;grid-template-columns:280px minmax(520px,1fr) 340px;height:calc(100vh - 104px);min-height:680px}
+.inbox-page .inboxgrid.premium.workflow{width:100%;grid-template-columns:380px minmax(420px,1fr) 340px;height:calc(100vh - 104px);min-height:680px}
 .inbox-page .inboxlist{padding:12px}
 .inbox-page .avatar{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;border-radius:50%!important;overflow:hidden!important;display:grid!important;place-items:center!important;flex:0 0 42px!important}
 .inbox-page .avatar img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;border-radius:50%!important}
@@ -92,9 +92,9 @@ body:has(.inbox-page) .main{max-width:none!important;width:100%!important;margin
 .inbox-page .customerhero h2{font-size:17px}
 .inbox-page .customerhero p{font-size:12px}
 .inbox-page .channel-default span,.inbox-page .channel-default select{font-size:12px}
-@media(max-width:1400px){.inbox-page .inboxgrid.premium.workflow{grid-template-columns:260px minmax(460px,1fr) 320px}}
-@media(max-width:1200px){body:has(.inbox-page) .main{padding:18px!important}.inbox-page .inboxgrid.premium.workflow{grid-template-columns:250px minmax(430px,1fr) 300px}}
-@media(max-width:1050px){.inbox-page .inboxgrid.premium.workflow{grid-template-columns:250px 1fr}.inbox-page .detailpanel{display:none}}
+@media(max-width:1400px){.inbox-page .inboxgrid.premium.workflow{grid-template-columns:340px minmax(400px,1fr) 320px}}
+@media(max-width:1200px){body:has(.inbox-page) .main{padding:18px!important}.inbox-page .inboxgrid.premium.workflow{grid-template-columns:300px minmax(360px,1fr) 300px}}
+@media(max-width:1050px){.inbox-page .inboxgrid.premium.workflow{grid-template-columns:280px 1fr}.inbox-page .detailpanel{display:none}}
 @media(max-width:900px){body:has(.inbox-page) .main{padding:16px!important}.inbox-page .inboxgrid.premium.workflow{height:auto;min-height:700px}}
 @media(max-width:650px){.inbox-page .inboxgrid.premium.workflow{grid-template-columns:1fr}}
  `}</style>
