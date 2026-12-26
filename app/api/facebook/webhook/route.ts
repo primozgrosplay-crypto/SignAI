@@ -1,3 +1,4 @@
+import {checkFacebookAppSecret} from '../../../../lib/facebook-app-check.mjs';
 import {NextRequest,NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 import {loadFacebookConfig} from '../../../../lib/facebook-config';
@@ -6,6 +7,9 @@ import {enqueueSlipImages} from '../../../../lib/slip-inbox';
 
 export const dynamic='force-dynamic';
 export const maxDuration=60;
+
+// Limit diagnostic requests per warm instance after a signature mismatch.
+let lastAppCheck=0;
 
 function db(){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL||'';
@@ -73,6 +77,11 @@ export async function POST(req:NextRequest){
   const signatureStatus=facebookSignatureStatus(rawBody,req.headers.get('x-hub-signature-256'),appSecret);
   if(signatureStatus!=='valid'){
    console.warn('facebook_webhook_signature', {reason:signatureStatus});
+   if(signatureStatus==='signature_mismatch' && appSecret && Date.now()-lastAppCheck>300000){
+    lastAppCheck=Date.now();
+    const result=await checkFacebookAppSecret('2288443788584767',appSecret);
+    console.warn('facebook_app_secret_check', {appId:'2288443788584767',result});
+   }
    if(signatureStatus==='secret_missing')return NextResponse.json({ok:false,error:'webhook_not_configured'},{status:503});
    return NextResponse.json({ok:false,error:'invalid_signature'},{status:401});
   }
