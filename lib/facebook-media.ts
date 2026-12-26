@@ -1,7 +1,7 @@
 export type FacebookMedia={kind:'image'|'video'|'audio'|'file';url:string};
 export function facebookCdnUrl(value:unknown):string{
  if(typeof value!=='string')return '';
- try{const u=new URL(value);const allowed=['fbcdn.net','fbsbx.com','cdninstagram.com'];
+ try{const u=new URL(value);const allowed=['fbcdn.net','fbsbx.com','cdninstagram.com','fbcdn-profile-a.akamaihd.net'];
   if(u.protocol!=='https:'||u.username||u.password||u.port||!allowed.some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))return '';
   return u.toString();
  }catch{return ''}

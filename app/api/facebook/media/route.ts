@@ -21,9 +21,14 @@ export async function GET(req:NextRequest){
    const admin=syncDb();
    const {data:channel}=await admin.from('channels').select('id').eq('type','facebook').eq('external_id',cfg.pageId).maybeSingle();if(!channel)return missing();
    const {data:link}=await admin.from('customer_channels').select('external_user_id').eq('customer_id',customer).eq('channel_id',channel.id).maybeSingle();if(!link)return missing();
-   let j:any=null;
-   try{j=await graph(encodeURIComponent(link.external_user_id)+'/picture?redirect=false&width=160&height=160',cfg.pageAccessToken)}catch{}
-   const fresh=(!j?.data?.is_silhouette&&facebookCdnUrl(j?.data?.url))||'';
+   let profile:any=null,j:any=null;
+   const psid=encodeURIComponent(link.external_user_id);
+   try{profile=await graph(psid+'?fields=profile_pic',cfg.pageAccessToken)}catch{}
+   let fresh=facebookCdnUrl(profile?.profile_pic);
+   if(!fresh){
+    try{j=await graph(psid+'/picture?redirect=false&width=160&height=160',cfg.pageAccessToken)}catch{}
+    fresh=(!j?.data?.is_silhouette&&facebookCdnUrl(j?.data?.url))||'';
+   }
    if(fresh&&fresh!==visible.avatar_url){
     try{await admin.from('customers').update({avatar_url:fresh}).eq('id',customer)}catch{}
    }
