@@ -4,12 +4,13 @@ import {processSlipInboxJob} from './slip-inbox';
 export type SyncJob={id:string;page_id:string;facebook_conversation_id:string|null;psid:string|null;local_conversation_id:string|null;job_type:'backfill_latest'|'customer_history';attempts:number;page_cursor:string|null};
 export function syncDb(){const url=process.env.NEXT_PUBLIC_SUPABASE_URL||'',key=process.env.SUPABASE_SERVICE_ROLE_KEY||'';if(!url||!key)throw new Error('worker_not_configured');return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}})}
 async function graph(url:string,token?:string){const r=await fetch(url,{cache:'no-store',headers:token?{Authorization:'Bearer '+token}:{},signal:AbortSignal.timeout(15000)});const j=await r.json();if(!r.ok||j?.error)throw new Error(j?.error?.message||'Graph API '+r.status);return j}
-async function ensureConversation(s:any,pageId:string,psid:string,token:string){
+async function ensureConversation(s:any,pageId:string,psid:string,token:string,participantName?:string){
  let {data:ch,error}=await s.from('channels').select('id,default_ai_mode').eq('type','facebook').eq('external_id',pageId).maybeSingle();if(error)throw error;
  if(!ch){const r=await s.from('channels').insert({type:'facebook',name:'Facebook Messenger',external_id:pageId,default_ai_mode:'observe'}).select('id,default_ai_mode').single();if(r.error)throw r.error;ch=r.data}
  let {data:link,error:linkError}=await s.from('customer_channels').select('customer_id').eq('channel_id',ch.id).eq('external_user_id',psid).maybeSingle();if(linkError)throw linkError;
  let customerId=link?.customer_id;
- if(!customerId){let name='Facebook Customer',avatar=null;try{const p=await graph(`https://graph.facebook.com/v24.0/${encodeURIComponent(psid)}?fields=name,picture.type(square).width(160).height(160)`,token);name=p.name||name;avatar=p.picture?.data?.url||null}catch{}const c=await s.from('customers').insert({display_name:name,avatar_url:avatar}).select('id').single();if(c.error)throw c.error;customerId=c.data.id;const l=await s.from('customer_channels').insert({customer_id:customerId,channel_id:ch.id,external_user_id:psid});if(l.error&&l.error.code!=='23505')throw l.error;if(l.error){const again=await s.from('customer_channels').select('customer_id').eq('channel_id',ch.id).eq('external_user_id',psid).single();if(again.error)throw again.error;customerId=again.data.customer_id}}
+ if(!customerId){let name=participantName||'Facebook Customer',avatar=null;try{const p=await graph(`https://graph.facebook.com/v24.0/${encodeURIComponent(psid)}?fields=name,picture.type(square).width(160).height(160)`,token);name=p.name||name;avatar=p.picture?.data?.url||null}catch{}const c=await s.from('customers').insert({display_name:name,avatar_url:avatar}).select('id').single();if(c.error)throw c.error;customerId=c.data.id;const l=await s.from('customer_channels').insert({customer_id:customerId,channel_id:ch.id,external_user_id:psid});if(l.error&&l.error.code!=='23505')throw l.error;if(l.error){const again=await s.from('customer_channels').select('customer_id').eq('channel_id',ch.id).eq('external_user_id',psid).single();if(again.error)throw again.error;customerId=again.data.customer_id}}
+ if(participantName&&customerId){const {error:e}=await s.from('customers').update({display_name:participantName}).eq('id',customerId).eq('display_name','Facebook Customer');if(e)throw e;}
  let {data:conv,error:convError}=await s.from('conversations').select('id').eq('customer_id',customerId).eq('channel_id',ch.id).neq('status','closed').order('created_at',{ascending:false}).limit(1).maybeSingle();if(convError)throw convError;
  if(!conv){const mode=ch.default_ai_mode||'observe';const n=await s.from('conversations').insert({customer_id:customerId,channel_id:ch.id,status:'open',ai_mode:mode,ai_enabled:mode==='auto_reply'}).select('id').single();if(n.error)throw n.error;conv=n.data}
  return conv.id as string;
@@ -35,7 +36,7 @@ async function processPage(s:any,job:SyncJob,token:string):Promise<string|null>{
   for(const fb of j.data||[]){
    const person=(fb.participants?.data||[]).find((p:any)=>String(p.id)!==job.page_id);
    if(!person?.id||!fb.id)continue;
-   const psid=String(person.id),localId=await ensureConversation(s,job.page_id,psid,token);
+   const psid=String(person.id),localId=await ensureConversation(s,job.page_id,psid,token,person.name);
    const {error}=await s.from('facebook_sync_jobs').insert({page_id:job.page_id,job_type:'customer_history',facebook_conversation_id:String(fb.id),psid,local_conversation_id:localId,status:'queued'});
    if(error&&error.code!=='23505')throw error;
   }
@@ -54,6 +55,10 @@ async function processPage(s:any,job:SyncJob,token:string):Promise<string|null>{
   const body=String(m.message||'').trim()||((m.attachments?.data||[]).length?'[Attachment]':'');
   if(!body)continue;
   rows.push({conversation_id:job.local_conversation_id,sender_type:String(m.from?.id||'')===job.page_id?'admin':'customer',body,external_message_id:String(m.id),is_test:false,...(m.created_time?{created_at:m.created_time}:{})});
+ }
+ if(rows.length){
+  const sender=(j.data||[]).find((m:any)=>m.from?.name&&String(m.from.id)!==job.page_id);
+  if(sender){const {data:conv,error:ce}=await s.from('conversations').select('customer_id').eq('id',job.local_conversation_id).maybeSingle();if(ce)throw ce;if(conv){const {error:ne}=await s.from('customers').update({display_name:String(sender.from.name)}).eq('id',conv.customer_id).eq('display_name','Facebook Customer');if(ne)throw ne;}}
  }
  if(rows.length){const {error}=await s.from('messages').upsert(rows,{onConflict:'external_message_id',ignoreDuplicates:true});if(error)throw error;}
  return cursor(j,job.page_cursor);
