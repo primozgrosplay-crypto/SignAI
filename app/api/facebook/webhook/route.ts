@@ -1,3 +1,4 @@
+import {safelyAnalyzeChat} from '../../../../lib/chat-learning';
 import {facebookMedia} from '../../../../lib/facebook-media';
 import {after} from 'next/server';
 import {safelyDrainFacebookHistory} from '../../../../lib/facebook-auto-sync';
@@ -5,6 +6,7 @@ import {checkFacebookAppSecret} from '../../../../lib/facebook-app-check.mjs';
 import {NextRequest,NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 import {loadFacebookConfig} from '../../../../lib/facebook-config';
+import {facebookCdnUrl} from '../../../../lib/facebook-media';
 import {facebookSignatureStatus} from '../../../../lib/facebook-signature.mjs';
 import {enqueueSlipImages} from '../../../../lib/slip-inbox';
 
@@ -31,12 +33,10 @@ async function ensureConversation(s:any,pageId:string,psid:string){
  let {data:cc}=await s.from('customer_channels').select('customer_id').eq('channel_id',ch.id).eq('external_user_id',psid).maybeSingle();
  let customerId=cc?.customer_id;
  let displayName='Facebook Customer',avatarUrl='';
- try{
+ if(!customerId)try{
   const cfg=await loadFacebookConfig();
-  const r=await fetch(`https://graph.facebook.com/v24.0/${encodeURIComponent(psid)}?fields=name,picture.type(square).width(160).height(160)&access_token=${encodeURIComponent(cfg.pageAccessToken)}`,{cache:'no-store'});
-  const j=await r.json();
-  if(j?.name)displayName=j.name;
-  if(j?.picture?.data?.url)avatarUrl=j.picture.data.url;
+  const r=await fetch('https://graph.facebook.com/v24.0/'+encodeURIComponent(psid)+'?fields=name,profile_pic',{headers:{Authorization:'Bearer '+cfg.pageAccessToken},cache:'no-store',signal:AbortSignal.timeout(8000)});
+  if(r.ok){const j=await r.json();displayName=j.name||displayName;avatarUrl=facebookCdnUrl(j.profile_pic)}
  }catch{}
  if(!customerId){
   const {data:c,error:customerError}=await s.from('customers').insert({display_name:displayName,avatar_url:avatarUrl||null}).select('id').single();
@@ -92,13 +92,15 @@ export async function POST(req:NextRequest){
   if(payload?.object!=='page')return NextResponse.json({ok:true,ignored:true});
   const s=db();
   const cfg=await loadFacebookConfig();
-  let saved=0;
+  let saved=0;const analyzeIds=new Set<string>();
   for(const entry of payload.entry||[]){
    for(const ev of entry.messaging||[]){
     const msg=ev.message;
-    if(!msg||msg.is_echo||!ev.sender?.id)continue;
-    const pageId=String(ev.recipient?.id||entry.id||cfg.pageId||'');
-    const psid=String(ev.sender.id);
+    if(!msg||!ev.sender?.id)continue;
+    const echo=!!msg.is_echo;
+    const pageId=String(echo?(entry.id||ev.sender.id):(ev.recipient?.id||entry.id||cfg.pageId||''));
+    const psid=String(echo?(ev.recipient?.id||''):ev.sender.id);
+    if(!psid)continue;
     if(!pageId)continue;
     if(cfg.pageId&&pageId!==cfg.pageId)continue;
 
@@ -120,9 +122,9 @@ export async function POST(req:NextRequest){
 
     const body=String(msg.text||((msg.attachments||[]).length?'[ลูกค้าส่งไฟล์/รูปภาพ]':''));
     if(!body)continue;
-    const {data:inserted,error:messageError}=await s.from('messages').upsert({conversation_id:conv.id,sender_type:'customer',body,external_message_id:msg.mid||null,is_test:false,facebook_media:facebookMedia(msg.attachments)},{onConflict:'external_message_id',ignoreDuplicates:true}).select('id').maybeSingle();
+    const {data:inserted,error:messageError}=await s.from('messages').upsert({conversation_id:conv.id,sender_type:echo?'admin':'customer',body,external_message_id:msg.mid||null,is_test:false,facebook_media:facebookMedia(msg.attachments)},{onConflict:'external_message_id',ignoreDuplicates:true}).select('id').maybeSingle();
     if(messageError)throw new Error(`บันทึกข้อความ Facebook ไม่สำเร็จ: ${messageError.message}`);
-    if((msg.attachments||[]).some((a:any)=>a.type==='image')){
+    if(!echo&&(msg.attachments||[]).some((a:any)=>a.type==='image')){
      let messageId=inserted?.id;
      if(!messageId&&msg.mid){
       const {data:existing}=await s.from('messages').select('id').eq('external_message_id',msg.mid).maybeSingle();
@@ -133,9 +135,10 @@ export async function POST(req:NextRequest){
     if(!inserted)continue;
     await s.from('conversations').update({updated_at:new Date().toISOString()}).eq('id',conv.id);
     await s.from('ai_runs').insert({conversation_id:conv.id,decision:conv.ai_mode==='auto_reply'?'FACEBOOK_AUTO_REPLY_PENDING':'FACEBOOK_OBSERVE',confidence:1,guard_results:{reply_allowed:conv.ai_mode==='auto_reply',source:'facebook_webhook'}});
-    saved++;
+    analyzeIds.add(conv.id);saved++;
    }
   }
+  if(analyzeIds.size)after(async()=>{for(const id of analyzeIds)await safelyAnalyzeChat(s,id)});
   if(saved>0&&cfg.pageAccessToken)after(safelyDrainFacebookHistory);
   return NextResponse.json({ok:true,saved});
  }catch(e:any){

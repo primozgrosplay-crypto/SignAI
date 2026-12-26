@@ -1,3 +1,5 @@
+import {analyzeChat} from '../../../lib/chat-learning';
+import {syncDb} from '../../../lib/facebook-history-sync';
 import {NextResponse} from 'next/server';
 import {createSupabaseServer,supabaseConfigured} from '../../../lib/supabase-server';
 import {extract} from '../../../lib/sign-domain';
@@ -100,22 +102,10 @@ export async function POST(req:Request){try{if(isDemoMode(req))return NextRespon
  if(b.action==='send_message'){const sender=b.sender_type||'admin';const {data,error}=await s.from('messages').insert({conversation_id:b.conversation_id,sender_type:sender,body:b.body,is_test:false}).select().single();if(error)throw error;await s.from('conversations').update({updated_at:new Date().toISOString()}).eq('id',b.conversation_id);const observation=sender==='customer'?await observeMessage(s,b.conversation_id,String(b.body||'')):null;return NextResponse.json({item:data,observation});}
  if(b.action==='analyze_customer_message'){const result=await observeMessage(s,b.conversation_id,String(b.body||''));return NextResponse.json({ok:true,...result});}
  if(b.action==='observe_history'){
-  const conversationId=String(b.id||'');
-  const {data:conv,error:ce}=await s.from('conversations').select('id,customer_id,ai_mode').eq('id',conversationId).single();if(ce)throw ce;
-  const {data:msgs,error:me}=await s.from('messages').select('id,sender_type,body,created_at').eq('conversation_id',conversationId).eq('is_test',false).order('created_at',{ascending:true});if(me)throw me;
-  const rows=msgs||[];let learned=0,pairs=0;
-  for(let i=0;i<rows.length;i++){
-   const m:any=rows[i];if(m.sender_type!=='customer'||!String(m.body||'').trim())continue;
-   const answers:any[]=[];for(let j=i+1;j<rows.length;j++){const n:any=rows[j];if(n.sender_type==='customer')break;if((n.sender_type==='admin'||n.sender_type==='ai')&&String(n.body||'').trim())answers.push(n)}
-   if(!answers.length)continue;pairs++;
-   const question=String(m.body).trim().slice(0,1500),adminAnswer=answers.map(x=>String(x.body).trim()).join('\n').slice(0,4000);
-   const {data:existing}=await s.from('learning_candidates').select('id,occurrence_count').eq('conversation_id',conversationId).eq('question',question).maybeSingle();
-   if(existing){await s.from('learning_candidates').update({admin_answer:adminAnswer,occurrence_count:Number(existing.occurrence_count||1)+1,status:'pending'}).eq('id',existing.id)}
-   else {await s.from('learning_candidates').insert({conversation_id:conversationId,customer_id:conv.customer_id,topic:'observe_history',question,admin_answer:adminAnswer,status:'pending'})}
-   learned++;
-  }
-  await s.from('ai_runs').insert({conversation_id:conversationId,decision:'OBSERVE_HISTORY_IMPORT',confidence:learned?0.9:0.5,guard_results:{reply_allowed:false,messages:rows.length,pairs,learning_candidates:learned}});
-  return NextResponse.json({ok:true,messages:rows.length,pairs,learned});
+  const id=String(b.id||'');
+  const {data:visible,error}=await s.from('conversations').select('id').eq('id',id).maybeSingle();
+  if(error)throw error;if(!visible)return NextResponse.json({error:'ไม่พบบทสนทนา'},{status:404});
+  return NextResponse.json({ok:true,...await analyzeChat(syncDb(),id,true)});
  }
  if(b.action==='set_channel_default_mode'){
   const mode=String(b.mode||'observe');if(!['observe','auto_reply','human'].includes(mode))return NextResponse.json({error:'invalid ai mode'},{status:400});
