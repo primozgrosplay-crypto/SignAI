@@ -22,20 +22,24 @@ export async function ensureFullHistory(){
  return true;
 }
 
-export async function drainFacebookHistory(budgetMs=40000){
+export async function drainFacebookHistory(budgetMs=25000){
  if(!await ensureFullHistory())return;
  const deadline=Date.now()+budgetMs;
  while(Date.now()<deadline){
-  const {processed}=await runFacebookSync(false);
-  if(!processed)return;
+  const batch=await Promise.all([runFacebookSync(false),runFacebookSync(false),runFacebookSync(false)]);
+  if(!batch.some(x=>x.processed))return;
  }
- // Continue in a fresh invocation when Vercel provides the production host.
- const host=process.env.VERCEL_PROJECT_PRODUCTION_URL;
  const secret=process.env.CRON_SECRET;
- if(host&&secret&&/^[a-z0-9.-]+\.vercel\.app$|^[a-z0-9.-]+\.[a-z]{2,}$/i.test(host)){
-  try{await fetch('https://'+host+'/api/cron/facebook-history',{method:'POST',headers:{Authorization:'Bearer '+secret},signal:AbortSignal.timeout(10000),cache:'no-store'})}catch{}
- }
+ if(!secret){console.error('facebook_history_cron_secret_missing');return}
+ try{
+  const response=await fetch('https://sign-ai-alpha.vercel.app/api/cron/facebook-history',{
+   method:'POST',headers:{Authorization:'Bearer '+secret},redirect:'error',
+   signal:AbortSignal.timeout(10000),cache:'no-store'
+  });
+  if(!response.ok)console.error('facebook_history_continue_status',response.status);
+ }catch{console.error('facebook_history_continue_failed')}
 }
+
 export async function safelyDrainFacebookHistory(){
  try{await drainFacebookHistory()}catch{console.error('facebook_history_background_failed')}
 }
