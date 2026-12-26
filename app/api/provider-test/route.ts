@@ -1,11 +1,12 @@
 import {NextResponse} from 'next/server';
-import {loadProviderConfig, type ProviderId} from '../../../lib/provider-settings';
+import {type ProviderId} from '../../../lib/provider-settings';
+import {loadRuntimeProviderConfig} from '../../../lib/provider-store';
 import {reserveFreeRequest} from '../../../lib/cost-reservation';
 import {freeRouterBody} from '../../../lib/cost-guard.mjs';
 export const dynamic='force-dynamic';
 export async function POST(req:Request){
   const {id}=await req.json();
-  const cfg=loadProviderConfig();
+  const cfg=await loadRuntimeProviderConfig();
   const p=cfg.providers[id as ProviderId];
   const guard=await reserveFreeRequest(String(id),p);
   if(!guard.ok)return NextResponse.json({ok:false,reason:guard.reason,message:guard.reason==='API_KEY_NOT_CONFIGURED'?'ยังไม่พบ API Key ที่บันทึกไว้ กรุณาบันทึกการตั้งค่าก่อนทดสอบ':guard.reason.startsWith('GEMINI_BILLING_')?'Gemini ถูกบล็อกจนกว่าจะตรวจสอบว่าโครงการปิด Billing ได้':guard.reason==='PAID_OR_UNVERIFIED_BLOCKED'?'Cost Guard บล็อก Provider ที่ยืนยันความฟรีไม่ได้ กรุณาใช้ OpenRouter':guard.reason==='REQUEST_LIMIT_REACHED'?'ถึงโควตาคำขอแล้ว':'Cost Guard ยังไม่พร้อม ตรวจสอบ Supabase migration 022'});
