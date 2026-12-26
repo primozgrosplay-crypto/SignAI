@@ -1,3 +1,4 @@
+import {facebookMedia} from './facebook-media';
 import {createClient} from '@supabase/supabase-js';
 import {loadFacebookConfig} from './facebook-config';
 import {processSlipInboxJob} from './slip-inbox';
@@ -60,7 +61,13 @@ async function processPage(s:any,job:SyncJob,token:string):Promise<string|null>{
   const sender=(j.data||[]).find((m:any)=>m.from?.name&&String(m.from.id)!==job.page_id);
   if(sender){const {data:conv,error:ce}=await s.from('conversations').select('customer_id').eq('id',job.local_conversation_id).maybeSingle();if(ce)throw ce;if(conv){const {error:ne}=await s.from('customers').update({display_name:String(sender.from.name)}).eq('id',conv.customer_id).eq('display_name','Facebook Customer');if(ne)throw ne;}}
  }
- if(rows.length){const {error}=await s.from('messages').upsert(rows,{onConflict:'external_message_id',ignoreDuplicates:true});if(error)throw error;}
+ if(rows.length){
+  const {error}=await s.from('messages').upsert(rows,{onConflict:'external_message_id',ignoreDuplicates:true});if(error)throw error;
+  // Existing messages also need their media references restored.
+  const mediaRows=(j.data||[]).map((m:any)=>({id:String(m.id||''),media:facebookMedia(m.attachments)})).filter((m:any)=>m.id&&m.media.length);
+  const writes=await Promise.all(mediaRows.map((m:any)=>s.from('messages').update({facebook_media:m.media}).eq('external_message_id',m.id).eq('conversation_id',job.local_conversation_id)));
+  for(const w of writes)if(w.error)throw w.error;
+ }
  return cursor(j,job.page_cursor);
 }
 export async function runFacebookSync(includeSlips=true){

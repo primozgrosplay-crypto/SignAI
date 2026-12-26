@@ -1,3 +1,4 @@
+import {facebookMedia} from '../../../../lib/facebook-media';
 import {after} from 'next/server';
 import {safelyDrainFacebookHistory} from '../../../../lib/facebook-auto-sync';
 import {checkFacebookAppSecret} from '../../../../lib/facebook-app-check.mjs';
@@ -119,7 +120,7 @@ export async function POST(req:NextRequest){
 
     const body=String(msg.text||((msg.attachments||[]).length?'[ลูกค้าส่งไฟล์/รูปภาพ]':''));
     if(!body)continue;
-    const {data:inserted,error:messageError}=await s.from('messages').upsert({conversation_id:conv.id,sender_type:'customer',body,external_message_id:msg.mid||null,is_test:false},{onConflict:'external_message_id',ignoreDuplicates:true}).select('id').maybeSingle();
+    const {data:inserted,error:messageError}=await s.from('messages').upsert({conversation_id:conv.id,sender_type:'customer',body,external_message_id:msg.mid||null,is_test:false,facebook_media:facebookMedia(msg.attachments)},{onConflict:'external_message_id',ignoreDuplicates:true}).select('id').maybeSingle();
     if(messageError)throw new Error(`บันทึกข้อความ Facebook ไม่สำเร็จ: ${messageError.message}`);
     if((msg.attachments||[]).some((a:any)=>a.type==='image')){
      let messageId=inserted?.id;
