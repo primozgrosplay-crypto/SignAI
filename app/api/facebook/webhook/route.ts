@@ -1,3 +1,5 @@
+import {after} from 'next/server';
+import {safelyDrainFacebookHistory} from '../../../../lib/facebook-auto-sync';
 import {checkFacebookAppSecret} from '../../../../lib/facebook-app-check.mjs';
 import {NextRequest,NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
@@ -6,7 +8,7 @@ import {facebookSignatureStatus} from '../../../../lib/facebook-signature.mjs';
 import {enqueueSlipImages} from '../../../../lib/slip-inbox';
 
 export const dynamic='force-dynamic';
-export const maxDuration=60;
+export const maxDuration=120;
 
 // Limit diagnostic requests per warm instance after a signature mismatch.
 let lastAppCheck=0;
@@ -99,12 +101,6 @@ export async function POST(req:NextRequest){
     if(!pageId)continue;
     if(cfg.pageId&&pageId!==cfg.pageId)continue;
 
-    // Queue a durable, deduplicated backfill job. The webhook only acknowledges
-    // after the message is saved; a separate worker performs the slow history sync.
-    const {data:backfill}=await s.from('facebook_sync_jobs').select('id,status').eq('page_id',pageId).eq('job_type','backfill_latest').limit(1).maybeSingle();
-    if(!backfill)await enqueueSync(s,{page_id:pageId,job_type:'backfill_latest',status:'queued'});
-    else if(backfill.status==='failed')await s.from('facebook_sync_jobs').update({status:'retry',attempts:0,available_at:new Date().toISOString(),last_error:null}).eq('id',backfill.id);
-
     // Detect whether this Facebook user is already known BEFORE ensureConversation creates them.
     let wasKnown=false;
     const {data:ch}=await s.from('channels').select('id').eq('type','facebook').eq('external_id',pageId).maybeSingle();
@@ -139,6 +135,7 @@ export async function POST(req:NextRequest){
     saved++;
    }
   }
+  if(saved>0&&cfg.pageAccessToken)after(safelyDrainFacebookHistory);
   return NextResponse.json({ok:true,saved});
  }catch(e:any){
   console.error('facebook webhook',e);

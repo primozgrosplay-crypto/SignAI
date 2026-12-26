@@ -19,7 +19,7 @@ export default function FacebookHistoryImport(){
   }catch(e){setError(e instanceof Error?e.message:'เกิดข้อผิดพลาด')}
   finally{if(!stop.current)setRunning(false)}
  }
- return <div className="migrationBox"><div><b>นำเข้าประวัติ Facebook Messenger</b><p className="muted small">ดึงทุกบทสนทนาและข้อความที่ Meta อนุญาตให้เข้าถึง เปิดหน้านี้ไว้ระหว่างนำเข้า หากออกจากหน้าให้กดทำต่อ</p>
+ return <div className="migrationBox"><div><b>นำเข้าประวัติ Facebook Messenger</b><p className="muted small">ดึงทุกบทสนทนาและข้อความที่ Meta อนุญาตให้เข้าถึง ระบบนำเข้าเบื้องหลังอัตโนมัติเมื่อเปิดใช้ Vercel Cron สามารถเริ่มใหม่หรือทำต่อได้ที่นี่</p>
  {progress&&<p>คิว {progress.queued} · กำลังทำ {progress.running} · เสร็จ {progress.complete} · รอลองใหม่ {progress.retry} · ล้มเหลว {progress.failed}</p>}
  {progress?.lastError&&<p className="muted small">{progress.lastError}</p>}{error&&<p role="alert">{error}</p>}</div>
  <div className="migrationActions"><button className="smallbtn" disabled={running} onClick={()=>run(true)}>เริ่มดึงทั้งหมด</button><button className="smallbtn" disabled={running} onClick={()=>run(false)}>ทำต่อ</button></div></div>

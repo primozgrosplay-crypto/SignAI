@@ -31,7 +31,7 @@ export async function POST(req:NextRequest){
   const cfg=await loadFacebookConfig();if(!cfg.pageId||!cfg.pageAccessToken)return NextResponse.json({error:'กรุณาตั้งค่า Page ID และ Page Access Token'},{status:400});
   const b=await req.json();const s=syncDb();
   if(b.action==='start'){
-   const {error}=await s.from('facebook_sync_jobs').insert({page_id:cfg.pageId,job_type:'backfill_latest',status:'queued'});
+   const {error}=await s.from('facebook_sync_jobs').insert({page_id:cfg.pageId,job_type:'backfill_latest',full_history:true,status:'queued'});
    if(error&&error.code!=='23505')throw error;
   }else if(b.action==='tick'){
    await runFacebookSync(false);
