@@ -15,7 +15,7 @@ export async function proxy(req:NextRequest){
  let res=NextResponse.next({request:req});
  const supabase=createServerClient(c.url,c.anonKey,{cookies:{getAll:()=>req.cookies.getAll(),setAll(items){items.forEach(({name,value})=>req.cookies.set(name,value));res=NextResponse.next({request:req});items.forEach(({name,value,options})=>res.cookies.set(name,value,options));}}});
  const {data:{user}}=await supabase.auth.getUser();
- const publicPath=req.nextUrl.pathname==='/login'||req.nextUrl.pathname.startsWith('/api/auth')||req.nextUrl.pathname.startsWith('/api/supabase-setup')||req.nextUrl.pathname.startsWith('/api/facebook/webhook')||req.nextUrl.pathname.startsWith('/_next');
+ const publicPath=req.nextUrl.pathname==='/login'||req.nextUrl.pathname.startsWith('/api/auth')||req.nextUrl.pathname.startsWith('/api/supabase-setup')||req.nextUrl.pathname.startsWith('/api/facebook/webhook')||req.nextUrl.pathname==='/api/cron/facebook-history'||req.nextUrl.pathname.startsWith('/_next');
  if(!user&&!publicPath){const u=req.nextUrl.clone();u.pathname='/login';return NextResponse.redirect(u)}
  if(user&&req.nextUrl.pathname==='/login'){const u=req.nextUrl.clone();u.pathname='/dashboard';return NextResponse.redirect(u)}
  return res;
