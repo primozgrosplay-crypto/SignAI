@@ -1,3 +1,4 @@
+import {resolveFacebookAvatar} from '../../../../lib/facebook-avatar';
 import {NextRequest,NextResponse} from 'next/server';
 import {createSupabaseServer} from '../../../../lib/supabase-server';
 import {loadFacebookConfig} from '../../../../lib/facebook-config';
@@ -21,18 +22,8 @@ export async function GET(req:NextRequest){
    const admin=syncDb();
    const {data:channel}=await admin.from('channels').select('id').eq('type','facebook').eq('external_id',cfg.pageId).maybeSingle();if(!channel)return missing();
    const {data:link}=await admin.from('customer_channels').select('external_user_id').eq('customer_id',customer).eq('channel_id',channel.id).maybeSingle();if(!link)return missing();
-   let profile:any=null,j:any=null;
-   const psid=encodeURIComponent(link.external_user_id);
-   try{profile=await graph(psid+'?fields=profile_pic',cfg.pageAccessToken)}catch{}
-   let fresh=facebookCdnUrl(profile?.profile_pic);
-   if(!fresh){
-    try{j=await graph(psid+'/picture?redirect=false&width=160&height=160',cfg.pageAccessToken)}catch{}
-    fresh=(!j?.data?.is_silhouette&&facebookCdnUrl(j?.data?.url))||'';
-   }
-   if(fresh&&fresh!==visible.avatar_url){
-    try{await admin.from('customers').update({avatar_url:fresh}).eq('id',customer)}catch{}
-   }
-   const url=fresh||facebookCdnUrl(visible.avatar_url);return url?redirect(url,true):new NextResponse(null,{status:404,headers:{'Cache-Control':'private, max-age=120'}});
+   const url=await resolveFacebookAvatar(admin,customer,link.external_user_id,cfg.pageAccessToken,visible.avatar_url);
+   return url?redirect(url,true):new NextResponse(null,{status:404,headers:{'Cache-Control':'private, max-age=300'}});
   }
   if(!uuid.test(message))return missing();
   const index=Number(q.get('index')||0);if(!Number.isInteger(index)||index<0||index>99)return missing();
