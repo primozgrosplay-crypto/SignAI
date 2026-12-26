@@ -25,7 +25,7 @@ function promptText(messages:any[],instructions:string){const history=messages.s
 
 async function gemini(messages:any[],instructions:string,p:any):Promise<ProviderResult>{
  const key=p.apiKey;if(!key)return {ok:false,provider:'Gemini',model:'-',reason:'NOT_CONFIGURED'};
- const primary=p.model||'gemini-3.5-flash-lite';const models=[primary,'gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.1-flash-lite','gemini-2.5-flash-lite'].filter((model,index,all)=>all.indexOf(model)===index);
+ const primary=p.model||'gemini-2.5-flash-lite';const models=[primary];
  let lastReason='CONNECTION_FAILED';
  for(const model of models){
   try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:promptText(messages,instructions)}]}],generationConfig:{maxOutputTokens:350,temperature:.35}})});if(!r.ok){lastReason=`HTTP_${r.status}`;if(r.status===401||r.status===403)break;continue;}const d=await r.json();const text=d?.candidates?.[0]?.content?.parts?.map((x:any)=>x.text||'').join('').trim();if(text)return {ok:true,provider:'Gemini',model,text,reason:'OK'};lastReason='EMPTY';}catch{lastReason='CONNECTION_FAILED'}
