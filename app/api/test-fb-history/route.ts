@@ -11,7 +11,7 @@ async function readJson(url:string){
 
 export async function GET(){
  try{
-  const c=loadFacebookConfig();
+  const c=await loadFacebookConfig();
 
   if(!c.pageAccessToken){
    return NextResponse.json({ok:false,step:'config',error:'ไม่มี Page Access Token'},{status:400});

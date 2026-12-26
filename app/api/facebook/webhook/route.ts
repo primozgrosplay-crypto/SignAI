@@ -25,7 +25,7 @@ async function ensureConversation(s:any,pageId:string,psid:string){
  let customerId=cc?.customer_id;
  let displayName='Facebook Customer',avatarUrl='';
  try{
-  const cfg=loadFacebookConfig();
+  const cfg=await loadFacebookConfig();
   const r=await fetch(`https://graph.facebook.com/v24.0/${encodeURIComponent(psid)}?fields=name,picture.type(square).width(160).height(160)&access_token=${encodeURIComponent(cfg.pageAccessToken)}`,{cache:'no-store'});
   const j=await r.json();
   if(j?.name)displayName=j.name;
@@ -60,7 +60,7 @@ async function enqueueSync(s:any,job:any){
 }
 
 export async function GET(req:NextRequest){
- const u=req.nextUrl.searchParams,c=loadFacebookConfig();
+ const u=req.nextUrl.searchParams,c=await loadFacebookConfig();
  if(u.get('hub.mode')==='subscribe'&&u.get('hub.verify_token')===c.verifyToken)return new NextResponse(u.get('hub.challenge')||'',{status:200});
  return new NextResponse('Forbidden',{status:403});
 }
@@ -75,7 +75,7 @@ export async function POST(req:NextRequest){
   const payload=JSON.parse(rawBody);
   if(payload?.object!=='page')return NextResponse.json({ok:true,ignored:true});
   const s=db();
-  const cfg=loadFacebookConfig();
+  const cfg=await loadFacebookConfig();
   let saved=0;
   for(const entry of payload.entry||[]){
    for(const ev of entry.messaging||[]){
