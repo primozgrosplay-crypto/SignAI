@@ -618,3 +618,22 @@ fieldset.bill-editor-body{min-width:0}
  .inbox-page .inboxlist{max-height:280px;overflow:auto}
  .inbox-page .chatpanel{min-height:0}
 }
+
+/* The Inbox fills the viewport. Only the conversation and customer list scroll. */
+.shell:has(.inbox-page){height:100vh;height:100dvh;min-height:0;grid-template-rows:minmax(0,1fr);overflow:hidden}
+.shell:has(.inbox-page)>.side{height:100%;min-height:0}
+.shell>.main:has(.inbox-page){height:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.inbox-page{display:flex;flex-direction:column;flex:1 1 0%;min-height:0;overflow:hidden}
+.inbox-page>.pagehead{flex-shrink:0}
+.inbox-page .inboxgrid.premium{flex:1 1 0%;height:auto;min-height:0;grid-template-rows:minmax(0,1fr)}
+.inbox-page .inboxlist,.inbox-page .messenger-thread{overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain}
+.inbox-page .detailpanel{overflow:hidden}
+@media(max-width:900px){
+ .shell:has(.inbox-page){grid-template-rows:auto minmax(0,1fr)}
+ .shell:has(.inbox-page)>.side{height:auto;max-height:25dvh;overflow:auto}
+ .inbox-page .inboxgrid.premium{grid-template-rows:minmax(0,1fr)}
+ .inbox-page .inboxlist{max-height:none}
+}
+@media(max-width:650px){
+ .inbox-page .inboxgrid.premium{grid-template-rows:minmax(70px,23%) minmax(0,1fr)}
+}
