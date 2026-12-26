@@ -45,7 +45,8 @@ export default function Page(){
   if(previousThread.current!==sel){followThread.current=true;previousThread.current=sel}
   if(followThread.current)el.scrollTop=el.scrollHeight;
  },[sel,lastMessageKey]);
- const messageTime=(v:any)=>[dateLabel(v),timeLabel(v)].filter(Boolean).join(' · ');
+ const bangkokDay=(v:Date)=>v.toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'});
+ const messageTime=(v:any)=>{if(!v||!messageStamp(v))return '';const today=bangkokDay(new Date(v))===bangkokDay(new Date());return [today?'':dateLabel(v),timeLabel(v)].filter(Boolean).join(' · ')};
  const shown=items.filter(x=>{const name=(x.customers?.display_name||'').toLowerCase(),qq=q.toLowerCase();if(qq&&!name.includes(qq)&&!(x.messages||[]).some((m:any)=>(m.body||'').toLowerCase().includes(qq)))return false;if(filter==='needs')return x.status==='needs_admin';if(filter==='human')return (x.ai_mode||(!x.ai_enabled?'human':'observe'))==='human';return true});
  async function post(body:any){setBusy(true);try{const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)alert(d.error||'เกิดข้อผิดพลาด');await load();return d}finally{setBusy(false)}}
  async function send(){if(!c||!text.trim())return;if(c.channels?.type==='facebook'){setBusy(true);try{const r=await fetch('/api/facebook/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({conversation_id:c.id,body:text,sender_type:'admin'})});const d=await r.json();if(!r.ok){alert(d.error||'ส่ง Facebook ไม่สำเร็จ');return}setText('');await load()}finally{setBusy(false)}}else{await post({action:'send_message',conversation_id:c.id,sender_type:'admin',body:text});setText('')}}
