@@ -1,6 +1,8 @@
 import {NextResponse} from "next/server";
 import {defaultKnowledge,nextQuestion,needed,Req} from "../../../lib/sign-domain";
 import {loadProviderConfig} from "../../../lib/provider-settings";
+import {reserveFreeRequest} from '../../../lib/cost-reservation';
+import {freeRouterBody} from '../../../lib/cost-guard.mjs';
 
 type ProviderResult={ok:boolean;provider:string;model:string;text?:string;reason:string};
 
@@ -32,8 +34,8 @@ async function gemini(messages:any[],instructions:string,p:any):Promise<Provider
 }
 async function openRouter(messages:any[],instructions:string,p:any):Promise<ProviderResult>{
  const key=p.apiKey;if(!key)return {ok:false,provider:'OpenRouter',model:'-',reason:'NOT_CONFIGURED'};
- const model=p.freeOnly?'openrouter/free':(p.model||'openrouter/free');
- try{const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`,'HTTP-Referer':'http://localhost:3100','X-Title':'SignAI'},body:JSON.stringify({model,messages:[{role:'system',content:instructions},...messages.slice(-14).map((m:any)=>({role:m.role==='customer'?'user':'assistant',content:String(m.text||'')}))],max_tokens:350,temperature:.35})});if(!r.ok)return {ok:false,provider:'OpenRouter',model,reason:`HTTP_${r.status}`};const d=await r.json();const text=String(d?.choices?.[0]?.message?.content||'').trim();return text?{ok:true,provider:'OpenRouter',model,text,reason:'OK'}:{ok:false,provider:'OpenRouter',model,reason:'EMPTY'};}catch{return {ok:false,provider:'OpenRouter',model,reason:'CONNECTION_FAILED'}}
+ const model='openrouter/free';
+ try{const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`,'HTTP-Referer':'http://localhost:3100','X-Title':'SignAI'},body:JSON.stringify(freeRouterBody([{role:'system',content:instructions},...messages.slice(-14).map((m:any)=>({role:m.role==='customer'?'user':'assistant',content:String(m.text||'')}))],350))});if(!r.ok)return {ok:false,provider:'OpenRouter',model,reason:`HTTP_${r.status}`};const d=await r.json();const text=String(d?.choices?.[0]?.message?.content||'').trim();return text?{ok:true,provider:'OpenRouter',model,text,reason:'OK'}:{ok:false,provider:'OpenRouter',model,reason:'EMPTY'};}catch{return {ok:false,provider:'OpenRouter',model,reason:'CONNECTION_FAILED'}}
 }
 async function cloudflare(messages:any[],instructions:string,p:any):Promise<ProviderResult>{
  const account=p.accountId,token=p.apiToken;if(!account||!token)return {ok:false,provider:'Cloudflare Workers AI',model:'-',reason:'NOT_CONFIGURED'};
@@ -71,7 +73,7 @@ export async function POST(request:Request){
  const instructions=`คุณคือ SignAI ผู้ช่วยฝ่ายขาย/แอดมินร้านทำป้ายไฟสั่งทำ custom ในประเทศไทย\nตอบภาษาไทยเป็นธรรมชาติ สุภาพ กระชับ ไม่พูดเหมือนแบบฟอร์ม และถามทีละเรื่องเมื่อทำได้\n\nกฎธุรกิจที่ห้ามฝ่าฝืน:\n1) ห้ามเสนอ เดา คำนวณ หรือบอกราคา/ช่วงราคา/ส่วนลด และห้ามเปิดเผยราคางานเก่า\n2) ห้ามรับปากวันผลิต วันเสร็จ วันติดตั้ง การรับประกัน หรือเงื่อนไขพิเศษที่ Knowledge ไม่ยืนยัน\n3) ห้ามเดาขนาดจริง วัสดุจริง หรือความแข็งแรงจากรูปอย่างเดียว\n4) ถ้าไม่แน่ใจ ให้ถามเพิ่มหรือแจ้งว่าจะส่งให้แอดมินตรวจ\n5) เมื่อข้อมูลหลักครบ ให้หยุดไล่ถามและแจ้งว่าจะส่งรายละเอียดให้แอดมินตรวจเพื่อประเมินราคา\n6) Customer Memory ใช้เพื่อความต่อเนื่องเท่านั้น ห้ามพูดข้อมูลส่วนตัวที่ไม่จำเป็น\n\nKnowledge ที่แอดมินอนุมัติ:\n${knowledge}\n\nCustomer Memory:\n${JSON.stringify(body.customerMemory||{})}\n\nRequirement ปัจจุบัน:\n${JSON.stringify(reqs)}\n\nคำถามถัดไปจาก Requirement Engine:\n${fallback}`;
  const cfg=loadProviderConfig();const order=cfg.order;
  const runners:any={gemini,openrouter:openRouter,cloudflare,groq,sambanova:sambaNova,cohere,openai:openAI};const attempts:any[]=[];
- for(const name of (process.env.SIGNAI_OFFLINE_PREVIEW==='1'?[]:order)){const run=runners[name];const pcfg=(cfg.providers as any)[name];if(!run||!pcfg?.enabled)continue;const result:ProviderResult=await run(messages,instructions,pcfg);attempts.push({provider:result.provider,model:result.model,reason:result.reason});if(!result.ok||!result.text)continue;const check=validate(result.text);if(!check.ok){attempts[attempts.length-1].reason=`VALIDATION_BLOCKED_${check.violations.join('_')}`;continue;}return NextResponse.json({mode:'ai',model:result.model,answer:result.text,reason:'OK',...diagnostics(messages,reqs,selectedKnowledge,'ai','OK',result.provider,attempts)});}
+ for(const name of (process.env.SIGNAI_OFFLINE_PREVIEW==='1'?[]:order)){const run=runners[name];const pcfg=(cfg.providers as any)[name];if(!run||!pcfg?.enabled)continue;const guard=await reserveFreeRequest(name,pcfg);if(!guard.ok){attempts.push({provider:name,reason:guard.reason});continue;}const result:ProviderResult=await run(messages,instructions,pcfg);attempts.push({provider:result.provider,model:result.model,reason:result.reason});if(!result.ok||!result.text)continue;const check=validate(result.text);if(!check.ok){attempts[attempts.length-1].reason=`VALIDATION_BLOCKED_${check.violations.join('_')}`;continue;}return NextResponse.json({mode:'ai',model:result.model,answer:result.text,reason:'OK',...diagnostics(messages,reqs,selectedKnowledge,'ai','OK',result.provider,attempts)});}
  const configured=order.some(x=>{const p:any=(cfg.providers as any)[x];return p?.enabled&&(x==='cloudflare'?Boolean(p.accountId&&p.apiToken):Boolean(p.apiKey))});
  const reason=configured?'ALL_PROVIDERS_FAILED':'NO_PROVIDER_CONFIGURED';return NextResponse.json({mode:'local',model:'LOCAL',answer:fallback,reason,...diagnostics(messages,reqs,selectedKnowledge,'local',reason,'Local Brain',attempts)});
 }
