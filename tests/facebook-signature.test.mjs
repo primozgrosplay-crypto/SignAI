@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { verifyFacebookSignature } from '../lib/facebook-signature.mjs';
+import { verifyFacebookSignature, facebookSignatureStatus } from '../lib/facebook-signature.mjs';
 
 const body = JSON.stringify({ object: 'page', entry: [{ id: 'test-page' }] });
 const secret = 'local-test-secret';
@@ -20,4 +20,12 @@ test('rejects a changed body, missing signature, and wrong secret', () => {
 test('rejects malformed signature headers', () => {
   assert.equal(verifyFacebookSignature(body, 'sha1=abc', secret), false);
   assert.equal(verifyFacebookSignature(body, 'sha256=xyz', secret), false);
+});
+
+test('classifies signature failures without exposing credentials', () => {
+  assert.equal(facebookSignatureStatus(body, signature, undefined), 'secret_missing');
+  assert.equal(facebookSignatureStatus(body, null, secret), 'signature_missing');
+  assert.equal(facebookSignatureStatus(body, 'sha1=abc', secret), 'signature_malformed');
+  assert.equal(facebookSignatureStatus(body, signature, 'wrong-secret'), 'signature_mismatch');
+  assert.equal(facebookSignatureStatus(body, signature, secret), 'valid');
 });

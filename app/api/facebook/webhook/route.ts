@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 import {loadFacebookConfig} from '../../../../lib/facebook-config';
-import {verifyFacebookSignature} from '../../../../lib/facebook-signature.mjs';
+import {facebookSignatureStatus} from '../../../../lib/facebook-signature.mjs';
 import {enqueueSlipImages} from '../../../../lib/slip-inbox';
 
 export const dynamic='force-dynamic';
@@ -70,8 +70,12 @@ export async function POST(req:NextRequest){
   const rawBody=await req.text();
   if(rawBody.length>1_000_000)return NextResponse.json({ok:false,error:'payload_too_large'},{status:413});
   const appSecret=process.env.META_APP_SECRET;
-  if(!appSecret)return NextResponse.json({ok:false,error:'webhook_not_configured'},{status:503});
-  if(!verifyFacebookSignature(rawBody,req.headers.get('x-hub-signature-256'),appSecret))return NextResponse.json({ok:false,error:'invalid_signature'},{status:401});
+  const signatureStatus=facebookSignatureStatus(rawBody,req.headers.get('x-hub-signature-256'),appSecret);
+  if(signatureStatus!=='valid'){
+   console.warn('facebook_webhook_signature', {reason:signatureStatus});
+   if(signatureStatus==='secret_missing')return NextResponse.json({ok:false,error:'webhook_not_configured'},{status:503});
+   return NextResponse.json({ok:false,error:'invalid_signature'},{status:401});
+  }
   const payload=JSON.parse(rawBody);
   if(payload?.object!=='page')return NextResponse.json({ok:true,ignored:true});
   const s=db();
