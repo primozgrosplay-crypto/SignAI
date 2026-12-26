@@ -32,7 +32,7 @@ export async function GET(req:NextRequest){
    if(fresh&&fresh!==visible.avatar_url){
     try{await admin.from('customers').update({avatar_url:fresh}).eq('id',customer)}catch{}
    }
-   const url=fresh||facebookCdnUrl(visible.avatar_url);return url?redirect(url,true):missing();
+   const url=fresh||facebookCdnUrl(visible.avatar_url);return url?redirect(url,true):new NextResponse(null,{status:404,headers:{'Cache-Control':'private, max-age=120'}});
   }
   if(!uuid.test(message))return missing();
   const index=Number(q.get('index')||0);if(!Number.isInteger(index)||index<0||index>99)return missing();
