@@ -8,7 +8,7 @@ export async function POST(req:Request){
   const cfg=loadProviderConfig();
   const p=cfg.providers[id as ProviderId];
   const guard=await reserveFreeRequest(String(id),p);
-  if(!guard.ok)return NextResponse.json({ok:false,reason:guard.reason,message:guard.reason.startsWith('GEMINI_BILLING_')?'Gemini ถูกบล็อกจนกว่าจะตรวจสอบว่าโครงการปิด Billing ได้':guard.reason==='PAID_OR_UNVERIFIED_BLOCKED'?'Cost Guard บล็อก Provider ที่ยืนยันความฟรีไม่ได้ กรุณาใช้ OpenRouter':guard.reason==='REQUEST_LIMIT_REACHED'?'ถึงโควตาคำขอแล้ว':'Cost Guard ยังไม่พร้อม ตรวจสอบ Supabase migration 022'});
+  if(!guard.ok)return NextResponse.json({ok:false,reason:guard.reason,message:guard.reason==='API_KEY_NOT_CONFIGURED'?'ยังไม่พบ API Key ที่บันทึกไว้ กรุณาบันทึกการตั้งค่าก่อนทดสอบ':guard.reason.startsWith('GEMINI_BILLING_')?'Gemini ถูกบล็อกจนกว่าจะตรวจสอบว่าโครงการปิด Billing ได้':guard.reason==='PAID_OR_UNVERIFIED_BLOCKED'?'Cost Guard บล็อก Provider ที่ยืนยันความฟรีไม่ได้ กรุณาใช้ OpenRouter':guard.reason==='REQUEST_LIMIT_REACHED'?'ถึงโควตาคำขอแล้ว':'Cost Guard ยังไม่พร้อม ตรวจสอบ Supabase migration 022'});
   try{
     if(id==='gemini'){
       const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(p.model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':p.apiKey!},body:JSON.stringify({contents:[{parts:[{text:'Reply OK only'}]}],generationConfig:{maxOutputTokens:8}}),signal:AbortSignal.timeout(20000)});

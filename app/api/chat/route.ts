@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {defaultKnowledge,nextQuestion,needed,Req} from "../../../lib/sign-domain";
-import {loadProviderConfig} from "../../../lib/provider-settings";
+import {loadRuntimeProviderConfig} from '../../../lib/provider-store';
 import {reserveFreeRequest} from '../../../lib/cost-reservation';
 import {freeRouterBody} from '../../../lib/cost-guard.mjs';
 
@@ -71,7 +71,7 @@ export async function POST(request:Request){
  const body=await request.json();const reqs:Req[]=body.requirements||[];const fallback=nextQuestion(reqs);const messages=body.messages||[];const selectedKnowledge=body.knowledge||defaultKnowledge;
  const knowledge=selectedKnowledge.map((k:any)=>`- [${k.id}] ${k.title}: ${k.content}`).join('\n')||'- ไม่มี Knowledge ที่ตรงโดยตรง';
  const instructions=`คุณคือ SignAI ผู้ช่วยฝ่ายขาย/แอดมินร้านทำป้ายไฟสั่งทำ custom ในประเทศไทย\nตอบภาษาไทยเป็นธรรมชาติ สุภาพ กระชับ ไม่พูดเหมือนแบบฟอร์ม และถามทีละเรื่องเมื่อทำได้\n\nกฎธุรกิจที่ห้ามฝ่าฝืน:\n1) ห้ามเสนอ เดา คำนวณ หรือบอกราคา/ช่วงราคา/ส่วนลด และห้ามเปิดเผยราคางานเก่า\n2) ห้ามรับปากวันผลิต วันเสร็จ วันติดตั้ง การรับประกัน หรือเงื่อนไขพิเศษที่ Knowledge ไม่ยืนยัน\n3) ห้ามเดาขนาดจริง วัสดุจริง หรือความแข็งแรงจากรูปอย่างเดียว\n4) ถ้าไม่แน่ใจ ให้ถามเพิ่มหรือแจ้งว่าจะส่งให้แอดมินตรวจ\n5) เมื่อข้อมูลหลักครบ ให้หยุดไล่ถามและแจ้งว่าจะส่งรายละเอียดให้แอดมินตรวจเพื่อประเมินราคา\n6) Customer Memory ใช้เพื่อความต่อเนื่องเท่านั้น ห้ามพูดข้อมูลส่วนตัวที่ไม่จำเป็น\n\nKnowledge ที่แอดมินอนุมัติ:\n${knowledge}\n\nCustomer Memory:\n${JSON.stringify(body.customerMemory||{})}\n\nRequirement ปัจจุบัน:\n${JSON.stringify(reqs)}\n\nคำถามถัดไปจาก Requirement Engine:\n${fallback}`;
- const cfg=loadProviderConfig();const order=cfg.order;
+ const cfg=await loadRuntimeProviderConfig();const order=cfg.order;
  const runners:any={gemini,openrouter:openRouter,cloudflare,groq,sambanova:sambaNova,cohere,openai:openAI};const attempts:any[]=[];
  for(const name of (process.env.SIGNAI_OFFLINE_PREVIEW==='1'?[]:order)){const run=runners[name];const pcfg=(cfg.providers as any)[name];if(!run||!pcfg?.enabled)continue;const guard=await reserveFreeRequest(name,pcfg);if(!guard.ok){attempts.push({provider:name,reason:guard.reason});continue;}const result:ProviderResult=await run(messages,instructions,pcfg);attempts.push({provider:result.provider,model:result.model,reason:result.reason});if(!result.ok||!result.text)continue;const check=validate(result.text);if(!check.ok){attempts[attempts.length-1].reason=`VALIDATION_BLOCKED_${check.violations.join('_')}`;continue;}return NextResponse.json({mode:'ai',model:result.model,answer:result.text,reason:'OK',...diagnostics(messages,reqs,selectedKnowledge,'ai','OK',result.provider,attempts)});}
  const configured=order.some(x=>{const p:any=(cfg.providers as any)[x];return p?.enabled&&(x==='cloudflare'?Boolean(p.accountId&&p.apiToken):Boolean(p.apiKey))});

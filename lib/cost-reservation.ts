@@ -4,6 +4,7 @@ import {verifyGeminiUnbilled} from './gemini-billing-guard';
 import type {ProviderSetting} from './provider-settings';
 
 export async function reserveFreeRequest(id: string, config: ProviderSetting | undefined) {
+  if((id==='gemini'||id==='openrouter')&&!config?.apiKey)return {ok:false,reason:'API_KEY_NOT_CONFIGURED'};
   if (!allowedFreeRoute(id, config)) return {ok:false, reason:'PAID_OR_UNVERIFIED_BLOCKED'};
   const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key=process.env.SUPABASE_SERVICE_ROLE_KEY;
